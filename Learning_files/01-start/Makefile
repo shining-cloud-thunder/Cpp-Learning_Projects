@@ -1,22 +1,17 @@
 CXX      = g++
 CXXFLAGS = -Wall
 
-start: start.cpp
-	@$(CXX) $(CXXFLAGS) -o start start.cpp
-	@./start
-	@rm -f start
+helloworld: helloworld.cpp
+	@$(CXX) $(CXXFLAGS) -o helloworld helloworld.cpp
+	@./helloworld
+	@rm -f helloworld
 
-test_vector: test_vector.cpp
-	@$(CXX) $(CXXFLAGS) -o test_vector test_vector.cpp
-	@./test_vector
-	@rm -f test_vector
+namespace_exer: namespace_exer.cpp
+	@$(CXX) $(CXXFLAGS) -o namespace_exer namespace_exer.cpp -I./namespace_exer.hpp
+	@./namespace_exer
+	@rm -f namespace_exer
 
-test_set: test_set.cpp
-	@$(CXX) $(CXXFLAGS) -o test_set test_set.cpp
-	@./test_set
-	@rm -f test_set 
-
-test_map: test_map.cpp
-	@$(CXX) $(CXXFLAGS) -o test_map test_map.cpp
-	@./test_map
-	@rm -f test_map
+cin_cout_feature: cin_cout_feature.cpp
+	@$(CXX) $(CXXFLAGS) -o cin_cout_feature cin_cout_feature.cpp
+	@./cin_cout_feature
+	@rm -f cin_cout_feature
