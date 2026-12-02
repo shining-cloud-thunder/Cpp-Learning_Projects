@@ -14,7 +14,7 @@ test_vector: test_vector.cpp
 test_set: test_set.cpp
 	@$(CXX) $(CXXFLAGS) -o test_set test_set.cpp
 	@./test_set
-	@rm -f test_set
+	@rm -f test_set 
 
 test_map: test_map.cpp
 	@$(CXX) $(CXXFLAGS) -o test_map test_map.cpp
