@@ -12,9 +12,9 @@ class animal{
     void sleep(){
         std::cout << name << " is sleeping" << std::endl;
     }
-}
+};
 
 
 int main(){
-    
+    return 0;
 }

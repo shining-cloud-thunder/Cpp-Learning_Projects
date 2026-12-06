@@ -1,5 +1,93 @@
 ## 综合笔记
-***
+### **General settings**
+- **plugin: ScriptKit, make&shell, clangd, CodeLLDB**
+
+1. ScriptKit 使用Makefile内的target快捷键进行编译和调试，任务名的head char必须是字母或下划线
+
+```cpp
+^[a-zA-Z_][0-9a-zA-Z_]*$ // 正则规则
+```
+
+2. Debug files configuration(launch.json+tasks.json)
+- `launch.json` 的`preLaunchTask` ==`tasks.json` 的`label`
+- `launch.json` 的`program` ==`tasks.json` 里`-o` 后面的路径
+- `${file}` 表示「你当前打开的文件」，因此打开哪个`.cpp` 文件，就会编译哪个文件
+- 其他都是格式要求或外观设置。 这两份配置基本不用改 ：换目录、换文件时，IDE 会自动填入路径。
+
+``` json
+// launch.json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "调试当前文件 (g++)", // 调试配置的名称
+            "type": "cppdbg", // lldb 如果是另一个插件
+            "request": "launch",
+            // find binary file
+            "program": "${fileDirname}/${fileBasenameNoExtension}", 
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb",
+            "setupCommands": [
+                {
+                    "description": "启用 gdb 美化打印",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            // launch.json 里的 preLaunchTask 会自动调用 tasks.json 里与label匹配的任务
+            "preLaunchTask": "build: debug 当前文件"
+        }
+    ]
+}
+
+```
+```json
+// tasks.json
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build: debug 当前文件",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-g",
+                "-O0",
+                "-std=c++17",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "${file}",
+                "-o",
+                "${fileDirname}/${fileBasenameNoExtension}"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "clear": true
+            }
+        }
+    ]
+}
+
+```
+
+
 ### **namespace**
 
 namespace写进头文件，用来避免冲突， 一般只在main函数内引用std命名空间
