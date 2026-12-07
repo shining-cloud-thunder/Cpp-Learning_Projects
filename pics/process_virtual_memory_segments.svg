@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 530" width="600" height="530" role="img" aria-label="进程虚拟地址空间分段布局">
+  <style>
+    .plate { fill: #F7F7F8; }
+    .band { fill: #EFEFF2; stroke: rgba(23,23,23,0.12); stroke-width: 1; }
+    .band-brand { fill: #E5FFF2; stroke: #0FDC78; stroke-width: 1.5; }
+    .band-void { fill: none; stroke: rgba(23,23,23,0.12); stroke-width: 1; stroke-dasharray: 5 5; }
+    .ax { stroke: rgba(23,23,23,0.12); stroke-width: 1; }
+    .arr { stroke: #0FDC78; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .arr-head { fill: #0FDC78; }
+    .t { fill: #171717; font: 500 14px "SF Pro Text", "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .tm { fill: #171717; font: 500 13px "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .ts { fill: #52525B; font: 400 12px "SF Pro Text", "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .tb { fill: #004D26; font: 500 14px "SF Pro Text", "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .tbs { fill: #004D26; font: 400 12px "SF Pro Text", "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .plate { fill: #171717; }
+      .band { fill: #262626; stroke: rgba(229,229,229,0.12); }
+      .band-brand { fill: #004D26; stroke: #32F08C; }
+      .band-void { stroke: rgba(229,229,229,0.12); }
+      .ax { stroke: rgba(229,229,229,0.12); }
+      .arr { stroke: #32F08C; }
+      .arr-head { fill: #32F08C; }
+      .t, .tm { fill: #E5E5E5; }
+      .ts { fill: #A1A1AA; }
+      .tb, .tbs { fill: #E5FFF2; }
+    }
+  </style>
+
+  <defs>
+    <marker id="memArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" class="arr-head"></path>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="600" height="530" rx="12" class="plate"></rect>
+
+  <text x="36" y="26" class="t">进程虚拟地址空间</text>
+  <text x="570" y="26" class="ts" text-anchor="end">从低地址到高地址</text>
+
+  <g transform="translate(0, 30)">
+    <line x1="136" y1="16" x2="136" y2="478" class="ax"></line>
+
+    <rect x="150" y="16" width="420" height="44" rx="8" class="band"></rect>
+    <text x="166" y="43" class="t">内核空间</text>
+    <text x="554" y="43" class="ts" text-anchor="end">用户态不可访问</text>
+
+    <rect x="150" y="60" width="420" height="72" rx="8" class="band-brand"></rect>
+    <text x="166" y="92" class="tb">栈 stack</text>
+    <text x="166" y="114" class="tbs">局部变量 · 函数调用帧</text>
+    <text x="504" y="100" class="tbs" text-anchor="end">向下增长</text>
+    <path d="M540 70 L540 114" class="arr" marker-end="url(#memArrow)"></path>
+
+    <rect x="150" y="132" width="420" height="24" rx="8" class="band-void"></rect>
+    <text x="166" y="148" class="ts">未分配（空闲）</text>
+
+    <rect x="150" y="156" width="420" height="48" rx="8" class="band"></rect>
+    <text x="166" y="186" class="t">共享库 / mmap 映射区</text>
+    <text x="554" y="186" class="ts" text-anchor="end">libc.so、文件映射</text>
+
+    <rect x="150" y="204" width="420" height="24" rx="8" class="band-void"></rect>
+    <text x="166" y="220" class="ts">未分配（空闲）</text>
+
+    <rect x="150" y="228" width="420" height="72" rx="8" class="band-brand"></rect>
+    <text x="166" y="260" class="tb">堆 heap</text>
+    <text x="166" y="282" class="tbs">malloc / new 动态分配</text>
+    <text x="504" y="268" class="tbs" text-anchor="end">向上增长</text>
+    <path d="M540 290 L540 246" class="arr" marker-end="url(#memArrow)"></path>
+
+    <rect x="150" y="300" width="420" height="36" rx="8" class="band"></rect>
+    <text x="166" y="323" class="tm">.bss</text>
+    <text x="554" y="323" class="ts" text-anchor="end">未初始化全局变量</text>
+
+    <rect x="150" y="336" width="420" height="36" rx="8" class="band"></rect>
+    <text x="166" y="359" class="tm">.data</text>
+    <text x="554" y="359" class="ts" text-anchor="end">已初始化全局变量 / 静态变量</text>
+
+    <rect x="150" y="372" width="420" height="36" rx="8" class="band"></rect>
+    <text x="166" y="395" class="tm">.rodata</text>
+    <text x="554" y="395" class="ts" text-anchor="end">字符串常量、只读数据</text>
+
+    <rect x="150" y="408" width="420" height="44" rx="8" class="band"></rect>
+    <text x="166" y="435" class="tm">.text 代码段</text>
+    <text x="554" y="435" class="ts" text-anchor="end">机器指令 · 程序入口</text>
+
+    <text x="128" y="22" class="ts" text-anchor="end">0x7fff…</text>
+    <text x="128" y="412" class="ts" text-anchor="end">0x400000</text>
+    <text x="128" y="482" class="ts" text-anchor="end">0x0</text>
+  </g>
+</svg>
