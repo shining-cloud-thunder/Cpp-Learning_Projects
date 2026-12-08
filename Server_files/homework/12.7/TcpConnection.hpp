@@ -12,6 +12,7 @@ public:
         if(m_is_valid){
             close(m_fd);
             std::cout << "~TcpConnection 自动关闭连接 fd= " << m_fd << std::endl;
+            m_conn_count--;
         }
         m_is_valid = false;
     };
@@ -24,6 +25,7 @@ public:
     };
 
     TcpConnection(int fd, const TcpAddress &addr){
+        m_conn_count++;
         m_fd = fd;
         m_peer_addr = addr;
         m_is_valid = true;
@@ -34,6 +36,9 @@ public:
         m_is_valid = conn.m_is_valid;
     };
 
+    static size_t get_online_count(){
+        return m_conn_count;
+    };
 
     bool is_valid() { return m_is_valid; };
 
@@ -48,6 +53,7 @@ public:
     }
 
 private:
+    static int m_conn_count;
     int m_fd;
     TcpAddress m_peer_addr;
     bool m_is_valid;
