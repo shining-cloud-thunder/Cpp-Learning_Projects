@@ -18,8 +18,18 @@ private:
   std::string m_log_time;
   std::string m_log_msg;
   std::string m_log_file = "log.txt";
+  static Logger *instance;
+  Logger();
+  Logger(const Logger &logger) = delete;
+  ~Logger();
 
 public:
+  static Logger *get_instance() {
+    if (instance == nullptr) {
+      instance = new Logger();
+    }
+    return instance;
+  };
   /// @brief log level, The higher the value, the more severe the condition.
   enum LogLevel { NONE, TRACE, DEBUG, INFO, WARN, ERROR, FATAL };
 
@@ -51,7 +61,8 @@ public:
   void set_level(LogLevel level) { m_log_level = level_to_string(level); };
 
   /// @brief get log timestamp
-  /// @return std::string log timestamp string in format of "YYYY-MM-DD HH:MM:SS"
+  /// @return std::string log timestamp string in format of "YYYY-MM-DD
+  /// HH:MM:SS"
   std::string get_timestamp() {
     auto now = std::chrono::system_clock::now();
     std::time_t t = std::chrono::system_clock::to_time_t(now);
@@ -82,6 +93,10 @@ public:
     fprintf(fp, "%s\n", generate_log_msg(msg).c_str());
     fclose(fp);
     return 0;
+  }
+
+    int local_save_permanently(const std::string &msg) {
+    	return update_log_file(Logger::INFO, msg);
   }
 };
 
@@ -128,15 +143,14 @@ class TcpListener {
 private:
   int m_listen_fd;
   TcpAddress m_addr;
-  Logger m_logger;
+  Logger *m_logger = Logger::get_instance();
   std::string m_err_msg;
   int m_backlog;
 
 public:
   TcpListener(){};
   ~TcpListener(){};
-  bool init(uint16_t port = 9001, const std::string &ip = "0.0.0.0",
-            int backlog = 128) {
+  bool init(uint16_t port = 9001, const std::string &ip = "0.0.0.0", int backlog = 128) {
     m_addr.init_addr_default_ip(port, ip);
     m_backlog = backlog;
     return true;
@@ -207,13 +221,10 @@ public:
         stop();
         return ret;
       }
-      local_save_permanently(msg);
+      m_logger->local_save_permanently(msg);
     }
   }
 
-  int local_save_permanently(const std::string &msg) {
-    return m_logger.update_log_file(Logger::INFO, msg);
-  }
 
   ssize_t send_to_client(
       int client_fd,

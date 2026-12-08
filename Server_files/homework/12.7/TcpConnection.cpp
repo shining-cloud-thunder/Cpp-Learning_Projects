@@ -7,7 +7,7 @@ int main(){
     listener.init();
     listener.start();
     int client_fd = listener.accept_client(client_addr);
-    
+    listener.accept_client(client_addr);
 
     TcpConnection* conn = new TcpConnection(client_fd);
     std::cout << conn->getPeerAddr().get_ip() << std::endl;
