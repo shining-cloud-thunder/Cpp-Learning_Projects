@@ -160,6 +160,14 @@ public:
         this->m_listen_fd = sock_fd;
         std::cout << "socket_fd init success" << std::endl;
 
+        // 设置 SO_REUSEPORT 选项（必须在 bind 之前）
+        int opt = 1;
+        if (setsockopt(m_listen_fd, SOL_SOCKET, SO_REUSEPORT, &opt, sizeof(opt)) < 0) {
+            perror("setsockopt(SO_REUSEPORT) failed");
+            close(m_listen_fd);
+            return false;
+        }
+
         // bind
         struct sockaddr_in sockaddr;
         sockaddr.sin_family = AF_INET;
@@ -247,7 +255,7 @@ public:
         return m_conn_count;
     };
 
-    bool is_valid() { return m_is_valid; };
+    bool is_valid() const { return m_is_valid; };
 
     void reset(){
         m_fd = -1;
