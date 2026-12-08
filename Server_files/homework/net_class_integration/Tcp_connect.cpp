@@ -19,14 +19,15 @@ int main(){
     // 创建TcpConnection实例
     TcpConnection conn(conn_fd, peer_addr);
     // 接收消息
-    char buf[1024];
-    ssize_t ret = conn.recv_msg(buf, sizeof(buf));
-    if(ret > 0){
-        // 打印接收到的消息
-        std::cout << "recv_msg: " << buf << std::endl;
-        // Logger存储
-        // [FIX] 原来直接用一个空的全局指针 instance，必崩；改成走单例接口
-        Logger::getInstance()->log(Logger::INFO, buf);
+    while(conn.is_valid()){
+        char buf[1024];
+        ssize_t ret = conn.recv_msg(buf, sizeof(buf));
+        if(ret > 0){
+            // 打印接收到的消息
+            std::cout << "recv_msg: " << buf << std::endl;
+            // Logger存储
+            // [FIX] 原来直接用一个空的全局指针 instance，必崩；改成走单例接口
+            Logger::getInstance()->log(Logger::INFO, buf);
+        }
     }
-
 }

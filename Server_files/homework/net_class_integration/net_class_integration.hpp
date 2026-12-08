@@ -15,6 +15,7 @@ TcpConnection class
 #include <fstream> // Line:90-93
 
 extern "C"{
+    #include <string.h>
     #include <sys/socket.h>
     #include <sys/types.h>
     #include <netinet/in.h>
@@ -271,6 +272,12 @@ public:
             return ret;
         }
         buf[ret] = '\0';
+        // 输入exit自动关闭连接
+        if(strcmp(buf, "exit") == 0){
+            m_is_valid = false;
+            close(m_fd);
+            return ret;
+        }
         // 打印接收到的消息
         std::cout << "recv_msg: " << buf << std::endl;
         this->conn_msg = buf;
