@@ -11,7 +11,7 @@ class Student{
     Student(string name, int age): name(name), age(new int(age)){}
     Student(const Student &another_stu){   // s3(s1);
         std::cout << "copy constructor" << std::endl;
-        age = new int(*another_stu.age);
+        age = new int(*another_stu.age); // 括号里面的是申请的东西，但是大小是自动计算的，用户不需要关心
     }
 
     // Student(const Student& other): name(other.name), age(other.age){}

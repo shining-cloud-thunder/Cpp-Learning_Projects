@@ -395,6 +395,8 @@ Student s3(s1);           // 拷贝构造，与上面完全等价
 
 ##### 3. 两个典型坑
 
+`age = new int(*other.age);` 读作：在堆上申请**一个 int**（大小由类型 `int` 决定，不用手写），用 `*other.age` 的**值**作为初值。圆括号里是初始值，方括号 `new int[n]` 里才是数量。
+
 ```cpp
 // 坑一：自己写了拷贝构造，却漏了成员
 Student(const Student &other){
