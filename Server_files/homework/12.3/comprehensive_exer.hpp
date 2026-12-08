@@ -133,6 +133,8 @@ private:
   int m_backlog;
 
 public:
+  TcpListener(){};
+  ~TcpListener(){};
   bool init(uint16_t port = 9001, const std::string &ip = "0.0.0.0",
             int backlog = 128) {
     m_addr.init_addr_default_ip(port, ip);
