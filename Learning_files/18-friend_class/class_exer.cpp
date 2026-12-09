@@ -27,8 +27,6 @@ class Player{
         return coin;
     }
 
-    
-
 };
 
 class Enemy{
