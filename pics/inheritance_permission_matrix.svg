@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" width="720" height="350" role="img" aria-label="继承方式与基类成员权限的 3x3 矩阵，显示继承后的权限">
+  <style>
+    .plate { fill: #F7F7F8; }
+    .lv-public { fill: #0FDC78; }
+    .lv-protected { fill: #B4FDD9; }
+    .lv-private { fill: #E5FFF2; }
+    .lv-none { fill: #EFEFF2; stroke: rgba(23,23,23,0.12); stroke-width: 1; stroke-dasharray: 4 3; }
+    .t { fill: #171717; }
+    .tm { fill: #171717; }
+    .tmb { fill: #004D26; }
+    .ts { fill: #52525B; }
+    .th { fill: #52525B; }
+    @media (prefers-color-scheme: dark) {
+      .plate { fill: #171717; }
+      .lv-public { fill: #32F08C; }
+      .lv-protected { fill: #02743B; }
+      .lv-private { fill: #004D26; }
+      .lv-none { fill: #262626; stroke: rgba(229,229,229,0.12); }
+      .t, .tm { fill: #E5E5E5; }
+      .ts, .th { fill: #A1A1AA; }
+    }
+  </style>
+
+  <rect x="0" y="0" width="720" height="350" rx="12" class="plate"></rect>
+
+  <text x="36" y="26" class="t" font-family="'PingFang SC','SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="14" font-weight="500">继承修饰后的权限</text>
+  <text x="684" y="26" class="ts" font-family="'PingFang SC','SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" text-anchor="end">颜色越深权限越松，每行从左往右只会变严</text>
+
+  <text x="36" y="92" class="th" font-family="'PingFang SC','SF Pro Text',system-ui,sans-serif" font-size="12">继承方式 ↓</text>
+  <text x="255" y="92" class="th" font-family="'PingFang SC','SF Pro Text',system-ui,sans-serif" font-size="12" text-anchor="middle">基类 public 成员</text>
+  <text x="425" y="92" class="th" font-family="'PingFang SC','SF Pro Text',system-ui,sans-serif" font-size="12" text-anchor="middle">基类 protected 成员</text>
+  <text x="595" y="92" class="th" font-family="'PingFang SC','SF Pro Text',system-ui,sans-serif" font-size="12" text-anchor="middle">基类 private 成员</text>
+
+  <text x="36" y="143" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13">public 继承</text>
+  <rect x="180" y="115" width="150" height="56" rx="8" class="lv-public"></rect>
+  <text x="255" y="148" class="tmb" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13" font-weight="500" text-anchor="middle">public</text>
+  <rect x="350" y="115" width="150" height="56" rx="8" class="lv-protected"></rect>
+  <text x="425" y="148" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13" text-anchor="middle">protected</text>
+  <rect x="520" y="115" width="150" height="56" rx="8" class="lv-none"></rect>
+  <text x="595" y="148" class="th" font-family="'PingFang SC','SF Pro Text',system-ui,sans-serif" font-size="12" text-anchor="middle">不可访问</text>
+
+  <text x="36" y="219" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13">protected 继承</text>
+  <rect x="180" y="191" width="150" height="56" rx="8" class="lv-protected"></rect>
+  <text x="255" y="224" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13" text-anchor="middle">protected</text>
+  <rect x="350" y="191" width="150" height="56" rx="8" class="lv-protected"></rect>
+  <text x="425" y="224" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13" text-anchor="middle">protected</text>
+  <rect x="520" y="191" width="150" height="56" rx="8" class="lv-none"></rect>
+  <text x="595" y="224" class="th" font-family="'PingFang SC','SF Pro Text',system-ui,sans-serif" font-size="12" text-anchor="middle">不可访问</text>
+
+  <text x="36" y="295" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13">private 继承</text>
+  <rect x="180" y="267" width="150" height="56" rx="8" class="lv-private"></rect>
+  <text x="255" y="300" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13" text-anchor="middle">private</text>
+  <rect x="350" y="267" width="150" height="56" rx="8" class="lv-private"></rect>
+  <text x="425" y="300" class="tm" font-family="'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13" text-anchor="middle">private</text>
+  <rect x="520" y="267" width="150" height="56" rx="8" class="lv-none"></rect>
+  <text x="595" y="300" class="th" font-family="'PingFang SC','SF Pro Text',system-ui,sans-serif" font-size="12" text-anchor="middle">不可访问</text>
+</svg>

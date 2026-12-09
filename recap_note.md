@@ -1,4 +1,137 @@
+## 使用约定
+
+> 维护这份笔记前先读本节，按同一套格式继续写。
+
+<details>
+<summary>点击展开</summary>
+
+### 文件与目录
+
+- 笔记本体：`recap_note.md`，这是唯一入口。
+- 图片：`pics/`，全部用 SVG。
+- 示例代码：`Learning_files/NN-主题/`，目录编号与笔记分类不必一一对应，引用时用相对路径。
+- 笔记里只放结论和最小示例，完整可运行代码留在 `Learning_files` 里。
+
+### 文档结构
+
+- 两大部分：`## 综合笔记`（知识点）、`## 综合练习`（题目与实践），序号**各自独立**从 1 开始。
+- 三级分类：`### **N. 分类名**`，如 `### **2. 类与对象**`。
+- 四级小节：`#### N.M. 小节名`，如 `#### 2.3. 拷贝构造函数`，编号在分类内连续。
+- 更细的分点：`#####` 加简短标题，如 `##### 声明语法`。
+- 未编号的分类（如「注释写法」）不占用 0–5 的序号，保持现状即可。
+
+### 掌握程度标记
+
+标题末尾用彩色圆点 + 文字标注掌握程度，**只用 emoji，不要用 `<span style>` 着色**——大纲显示的是标题原文，标签会原样露出来。
+
+| 标记 | 含义 | 判断标准 | 正文处理 |
+| :--- | :--- | :--- | :--- |
+| 🟢 已掌握 | 能独立讲清楚，能写出可用代码 | 不翻笔记就能写对 | 折叠进 `<details>`，不删除 |
+| 🟡 持续关注 | 看得懂，但细节会忘、容易用错 | 需要翻笔记才能写对 | 不折叠，正常显示 |
+| 🔴 基本不会 | 目前还写不出来 | 讲不清原理，也写不出代码 | 不折叠，正常显示，优先复习 |
+
+核心规则：**越不熟的越显眼**——只有 🟢 折叠，🟡 和 🔴 都保持展开。
+
+```markdown
+#### 1.3. 缺省参数（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+正文……
+
+</details>
+
+#### 2.14. 多态与虚函数（🔴 基本不会）
+
+正文直接写，不折叠。
+```
+
+- 标题必须留在 `<details>` **外面**，否则大纲里看不到这一节。
+- 一个 `<details>` 只包一个小节，`<summary>` 固定写「点击展开」。
+- 标记只反映**当前**状态。复习后按 🔴 → 🟡 → 🟢 升级：改标题里的标记，同时把正文折叠或展开。
+
+### 图片
+
+- 统一放 `pics/`，用 SVG（矢量、体积小、缩放不失真）。
+- 引用写法：`![一句话说明](pics/文件名.svg)`。
+- 配色固定：底色 `#F7F7F8`、主绿 `#0FDC78`、浅绿 `#E5FFF2`、深绿 `#004D26`、正文 `#171717`、次要文字 `#52525B`。
+- 必须带 `@media (prefers-color-scheme: dark)` 覆盖，保证深色模式可读。
+- 画布宽按 720 设计，字号 11–14px，中文标签尽量短。
+- 文字样式写成 `font-size` / `font-family` 属性，不要只依赖 `<style>` 里的 `font:` 简写，否则部分渲染器会丢失字号。
+- 改完验一遍 XML：`python3 -c "import xml.etree.ElementTree as ET; ET.parse('pics/x.svg')"`。
+
+### 文风
+
+- 每个小节第一句先给结论，再展开表格、代码、要点。
+- 易错点标「坑」，必须背的结论标「死记」。
+- 代码块都标语言，示例尽量能直接编译。
+- 交叉引用写小节号（如「详见 1.2」），不写页码。
+- 每个知识点末尾标注对应源码，格式固定为「示例代码见 [文件名](Learning_files/目录/文件.cpp)」：链接文字只写文件名，不写完整路径；多个文件用顿号分隔。
+
+### 修改纪律
+
+- **不删**已折叠的 🟢 内容，只允许修正错误。
+- **不重排**已有编号；新增小节接在该分类末尾（如 2.6）。
+- 新开分类用下一个序号；分类名定下后就别改。
+- 未编号分类「疑问与补充」固定放在「综合笔记」最前，新条目放最上面。
+
+### 内容流向
+
+判断一条内容放哪儿，只看两件事：属于已有知识点还是全新的、现在熟不熟。
+
+| 情况 | 处理 |
+| :--- | :--- |
+| 全新的知识点 | 直接写成正式小节，编号接在所属分类末尾 |
+| 整块缺失、但还没梳理清楚的知识点 | 先记入「疑问与补充」当待补清单，补完后升成正式小节 |
+| 已有知识点上的边界、例外、琐碎细节 | 记入「疑问与补充」，只写问题 + 结论 + 详见 |
+| 疑问与补充里的条目掌握了 | 结论并入原小节正文，条目移出（毕业） |
+| 已掌握的小节又变陌生 | 抽回「疑问与补充」当新条目（回炉），同时把原小节标记降为 🟡 并展开 |
+
+回炉时标记必须同步改：一边显示 🟢 折叠、一边挂着「又忘了」，笔记就自相矛盾了。
+
+</details>
+
+---
+
 ## 综合笔记
+### 疑问与补充
+
+记录已掌握知识点上冒出的新问题。只写三样：问题、结论、详见哪个小节；正文细节仍归原小节，这里不重复。平时最新一条放最上面，整批补录的待补清单按课程顺序排。
+
+```markdown
+#### 一句话描述问题
+
+**结论**：一句话给答案。
+
+**详见**：2.5
+
+**坑/代码**（可选）：能复现问题的最小例子。
+```
+
+#### 构造函数初始化列表 `a(x)` 里谁是成员、谁是形参？
+
+**问题**：`Foo(int x, int y) : a(x), b(y) {}` 冒号后面，圆括号左边和右边分别是什么？
+
+**结论**：冒号开始初始化列表，每一项都写成 `成员(初值)`：**括号左边永远是成员变量，括号右边是给它的初值**，这里分别是形参 `x`、`y`。
+
+```cpp
+class Foo {
+    int a;
+    int b;
+public:
+    // 读作：用形参 x 初始化成员 a，用形参 y 初始化成员 b
+    Foo(int x, int y) : a(x), b(y) {}
+};
+```
+
+- 记忆：**左边是「谁」，右边是「用什么」**；`a(x)` 就是把 `x` 的值交给成员 `a`。
+- 初始化顺序看**成员的声明顺序**（先 `a` 后 `b`），不是初始化列表里写的顺序。
+- 这三种成员只能用初始化列表：`const` 成员、引用成员、没有默认构造函数的类类型成员。
+- 它不是赋值：`a = x;` 写在函数体里是「先默认构造再赋值」，对上面三类成员直接编译不过。
+
+**详见**：2.2 构造函数。
+
 ### 注释写法
 
 注释块三种写法：`///`、`/** ... */`、`//!`；`@` 和 `\` 前缀等价（`@brief` = `\brief`）。
@@ -101,16 +234,21 @@ enum LogLevel {
 
 ***
 
-### **namespace**
 ### **0. 环境与工具**
 - **plugin: ScriptKit, make&shell, clangd, CodeLLDB**
 
-#### 0.1. ScriptKit
+#### 0.1. ScriptKit（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
 1. ScriptKit 使用Makefile内的target快捷键进行编译和调试，任务名的head char必须是字母或下划线
 
 ```cpp
 ^[a-zA-Z_][0-9a-zA-Z_]*$ // 正则规则
 ```
+
+</details>
 
 #### 0.2. Debug files configuration(launch.json+tasks.json)
 - `launch.json` 的`preLaunchTask` ==`tasks.json` 的 `label`
@@ -192,9 +330,67 @@ enum LogLevel {
 ```
 
 
+#### 0.3. 编译流程与常用 g++ 参数（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：`g++ main.cpp -o main` 一条命令，背后是「预处理 → 编译 → 汇编 → 链接」四步。
+
+| 阶段 | 做什么 | 只走到这一步 |
+| :--- | :--- | :--- |
+| 预处理 | 展开 `#include`、替换宏、删注释、处理条件编译 | `g++ -E main.cpp -o main.i` |
+| 编译 | C++ 源码 → 汇编代码 | `g++ -S main.cpp -o main.s` |
+| 汇编 | 汇编代码 → 机器码目标文件 | `g++ -c main.cpp -o main.o` |
+| 链接 | 合并多个 `.o` 和库，生成可执行文件 | `g++ main.o -o main` |
+
+三种编译方式：
+
+- 一步到位：`g++ main.cpp -o main`
+- 分步编译：每个 `.cpp` 先 `-c` 成 `.o`，再统一链接；改哪个文件只重编哪个
+- 交给 Makefile / IDE 任务（本笔记 0.1 / 0.2 的 ScriptKit 配置）
+
+常用参数：
+
+| 参数 | 作用 |
+| :--- | :--- |
+| `-o 文件名` | 指定输出文件名，不写默认 `a.out` |
+| `-c` | 只编译成 `.o`，不链接 |
+| `-g` | 带调试信息，gdb / lldb 需要 |
+| `-Wall -Wextra` | 打开常用警告 |
+| `-O0` / `-O2` | 优化级别，调试用 `-O0` |
+| `-std=c++17` | 指定语言标准 |
+| `-I 目录` | 追加头文件搜索目录 |
+| `-L 目录` / `-l 库名` | 追加库搜索目录 / 链接库 |
+| `-fsanitize=address` | 检测越界、double free、use-after-free |
+
+坑：`-c` 和 `-o` 一起用时，`-o` 指的是 `.o` 文件；多文件程序不能只编译 `main.cpp`，否则链接时缺符号。
+
+参考：老师《第一天 2-环境搭建与程序运行》。
+
+</details>
+
+
 ### **1. C++ 基础**
 
-#### 1.2. 引用传递 & 引用返回
+#### 1.1. namespace（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+namespace 写进头文件，用来避免命名冲突；`using namespace std;` 一般只放在 `.cpp` 或 `main` 里，不要写进头文件。
+
+```cpp
+namespace my_project { void f(); }   // 头文件里用命名空间隔离
+using namespace std;                 // 只放在实现文件里
+```
+
+</details>
+
+#### 1.2. 引用传递 & 引用返回（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
 
 指针是“存地址的变量”，引用是“变量的别名” 。
 
@@ -244,17 +440,34 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
   - 安全：返回 `static` 对象、全局对象、引用参数本身、`*this`
   - 危险：返回局部变量的引用 → 悬垂引用（未定义行为，`-Wreturn-local-addr`）
 
-#### 1.3. 缺省参数
+</details>
+
+#### 1.3. 缺省参数（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
 使用缺省的函数时，尽量把右边的值赋好，调用时从左向右赋值
 
-#### 1.4. 函数重载
+</details>
+
+#### 1.4. 函数重载（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
 
 只要它们的参数列表不同即可，判定规则：
 - 参数个数不同
 - 参数类型不同
 - 参数顺序不同
 
-#### 1.5. static
+</details>
+
+#### 1.5. static & const
+
+两个维度互相独立、可以叠加：`static` 决定**这份数据归谁**，`const` 决定**能不能改**。
+
+##### static 在三个位置上的含义
 
 一句话：**`static` 就是“不让它随作用域消失”**——函数内的活到程序结束，类内的所有对象共用，全局的只在本文件露脸。
 
@@ -270,22 +483,322 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
 - 类内 `static` 受 `public` / `private` 控制，这是它比全局变量安全的地方。
 - 类内 `static` 数据成员的**类外定义**（如 `A A::m_instance;`）访问检查在类的作用域内进行，所以可以调用私有的构造 / 析构——这是少数几个“类外也能访问私有成员”的场合。
 
-> ### **【死记】非静态 `const` 成员必须初始化；`static` 数据成员要么类外定义，要么加 `inline` 直接定义（C++17）。**
->
-> 两个维度互相独立、可以叠加——`static` 决定**这份数据归谁**，`const` 决定**能不能改**。
->
-> |  | 非 `const` | `const` |
-> | :--- | :--- | :--- |
-> | **非 `static`**（每个对象一份） | 声明处给默认值，或构造函数初始化列表 | **必须**初始化：声明处默认值 或 初始化列表；**不能**在构造函数体里赋值 |
-> | **`static`**（全类一份） | 类外定义一次，或 `inline static` | 同上，走 `static` 规则，`inline static const int k = 128;` 一行搞定 |
->
-> - 「要么类外定义、要么 `inline`」**只针对数据成员**；静态成员函数在类内直接写就行，不用补任何定义。
-> - 修饰**成员函数**的 `const`（如 `bool is_valid() const;`）是另一回事，表示「这个函数不修改对象」，和 `const` 成员变量无关。
-> - 真正导致 `undefined reference` 的是「**只声明、连初值都没有**」，而不只是「没写类外定义」：`static const int k;` 必然报错，`static const int k = 128;` 在不取地址时常常能过。
+##### const 的三层含义
+
+- 修饰**数据成员**：这份值出生后不可改。非静态 `const` 成员**必须**初始化（声明处给默认值，或写进初始化列表），**不能**在构造函数体里赋值。
+- 修饰**成员函数**（尾部 `const`，如 `bool is_valid() const;`）：表示这个函数不修改对象，和 `const` 数据成员无关。只有常成员函数才能被 `const` 对象 / `const` 引用调用。
+- 修饰**引用 / 参数**（`const A&`）：只读别名，不复制、也不能通过它改原对象（详见 1.2）。
+
+##### 【死记】初始化与定义的硬性规则
+
+|  | 非 `const` | `const` |
+| :--- | :--- | :--- |
+| **非 `static`**（每个对象一份） | 声明处给默认值，或构造函数初始化列表 | **必须**初始化：声明处默认值 或 初始化列表；**不能**在构造函数体里赋值 |
+| **`static`**（全类一份） | 类外定义一次，或 `inline static` | 同上，走 `static` 规则，`inline static const int k = 128;` 一行搞定 |
+
+- 「要么类外定义、要么 `inline`」**只针对数据成员**；静态成员函数在类内直接写就行，不用补任何定义。
+- 真正导致 `undefined reference` 的是「**只声明、连初值都没有**」，而不只是「没写类外定义」：`static const int k;` 必然报错，`static const int k = 128;` 在不取地址时常常能过。
+
+
+#### 1.6. 头文件包含与头文件保护（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：`<>` 找系统和标准库，`"..."` 先找当前目录；一个头文件只能被展开一次。
+
+**三种包含方式**（C 标准库逐步迁移到 C++）：
+
+| 写法 | 说明 |
+| :--- | :--- |
+| `#include <stdio.h>` | C 风格，`printf` 等直接进全局命名空间，容易重名 |
+| `#include <cstdio>` | C 库的 C++ 写法，函数放进 `std::`，推荐 |
+| `#include <iostream>` | C++ 专属标准库，无 `.h` 后缀 |
+
+- `#include "my.h"`：先搜当前源文件目录，再搜系统目录，用于自己写的头文件。
+- `#include <vector>`：只搜系统 / 标准库目录。
+
+**头文件里放什么**：函数声明、类定义、常量、`inline` 函数、模板；**不放**普通函数实现、全局变量定义、`main`。否则多个 `.cpp` 一包含就重复定义（`multiple definition`）。
+
+**头文件保护**，防止同一个头文件被重复展开：
+
+```cpp
+// 写法一：include guard，所有编译器都支持
+#ifndef MY_HEADER_H
+#define MY_HEADER_H
+
+void f();          // 只放声明
+
+#endif
+```
+
+```cpp
+// 写法二：现代写法，多数编译器支持
+#pragma once
+
+void f();
+```
+
+**C / C++ 混编**：C++ 会对函数名做名称修饰，C 不会。包含 C 头文件时用 `extern "C"` 关掉修饰：
+
+```cpp
+extern "C" {
+#include <stdio.h>
+#include "my_c_lib.h"
+}
+```
+
+更稳妥的写法是在 C 头文件内部自己判断：
+
+```cpp
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void c_function(void);
+
+#ifdef __cplusplus
+}
+#endif
+```
+
+参考：老师《第一天 3-头文件包含》。
+
+</details>
+
+
+#### 1.7. 输入输出机制（iostream）（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：C++ 把输入输出抽象成「流」，`<<` / `>>` 是重载后的运算符。
+
+| 流对象 | 方向 | 缓冲 | 用途 |
+| :--- | :--- | :--- | :--- |
+| `std::cin` | 输入 | 带缓冲 | 从键盘读数据 |
+| `std::cout` | 输出 | 通常行缓冲 | 普通输出 |
+| `std::cerr` | 输出 | 无缓冲（立即输出） | 错误信息，程序崩溃也能看到 |
+| `std::clog` | 输出 | 带缓冲 | 日志 |
+
+**`<<` / `>>` 为什么能用**：它们本来是左移 / 右移运算符，标准库为流对象重载了它们：
+
+```cpp
+std::cout << "hello";     // 等价于 operator<<(std::cout, "hello")
+std::cin >> age;          // 等价于 operator>>(std::cin, age)
+```
+
+重载后的运算符返回流对象自身的引用，所以可以链式写：
+
+```cpp
+std::cout << "age = " << age << '\n';
+std::cin >> width >> height;
+```
+
+- `std::endl` 等于 `'\n'` 再加一次刷新缓冲区；频繁输出时用 `'\n'` 更快。
+- `cin >> x` 返回 `cin` 本身，可以放进条件里判断读取是否成功：`while (std::cin >> x) { ... }`。
+- 读取失败后要 `std::cin.clear()` 清状态，再用 `ignore()` 丢掉缓冲区里的坏字符。
+
+参考：老师《第一天 5-输入输出机制》。
+
+</details>
+
+
+#### 1.8. std::string 常用操作（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：`std::string` 是自带长度、自动管理内存的字符串，不再需要手写 `char*` 和 `'\0'`。
+
+```cpp
+#include <string>
+
+std::string s = "hello";
+std::string t("world");
+```
+
+| 操作 | 写法 | 说明 |
+| :--- | :--- | :--- |
+| 长度 | `s.size()` / `s.length()` | 两者等价，不含结尾 `'\0'` |
+| 下标 | `s[0]` / `s.at(0)` | `at` 越界会抛异常，`[]` 不检查 |
+| 拼接 | `s + t` / `s.append(t)` / `s += t` | `+` 返回新字符串 |
+| 比较 | `s == t`、`s < t` | 按字典序 |
+| 查找 | `s.find("ll")` | 返回下标，找不到返回 `std::string::npos` |
+| 截取 | `s.substr(pos, len)` | 从 `pos` 开始取 `len` 个字符 |
+| 转 C 字符串 | `s.c_str()` | 返回 `const char*`，用于 C 接口 |
+| 数字转字符串 | `std::to_string(42)` | 支持 int / double 等 |
+| 字符串转数字 | `std::stoi(s)` / `std::stod(s)` | 失败会抛异常 |
+
+```cpp
+std::string s = "hello world";
+
+if (s.find("world") != std::string::npos) {
+    // 找到了
+}
+
+const char* c = s.c_str();   // 只读，不要 delete
+printf("%s\n", c);
+```
+
+坑：
+
+- `c_str()` 返回的指针指向 `string` 内部，字符串一修改就可能失效，不能长期保存。
+- `find` 返回的是 `size_t`，不要用 `int` 接；判断失败用 `!= std::string::npos`，不要和 `-1` 比。
+- `s[100]` 越界是未定义行为，需要检查时用 `at()`。
+
+参考：老师《第二天 3-字符串 string》。
+
+</details>
+
+
+#### 1.9. 命名空间进阶（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：命名空间既能分层，也能把名字锁在当前文件里。
+
+**嵌套命名空间**：
+
+```cpp
+namespace School {
+namespace Student {
+    int number;
+}
+}
+
+// C++17 可以写成
+namespace School::Student {
+    int number;
+}
+```
+
+访问要逐层写：`School::Student::number`。
+
+**匿名命名空间**：没有名字，成员只在当前 `.cpp` 可见，效果类似给全局变量 / 函数加 `static`：
+
+```cpp
+namespace {
+    int file_local_count = 0;   // 别的文件链接不到
+}
+```
+
+C++ 里优先用匿名命名空间，`static` 更多是 C 的遗留写法。
+
+**同名命名空间自动合并**：多个文件里写同一个 `namespace`，编译器会把它们并成一个，所以大型项目可以按文件拆开实现。
+
+**using 声明 vs using 指示**：
+
+| 写法 | 作用 | 建议 |
+| :--- | :--- | :--- |
+| `using std::cout;` | 只引入一个名字 | 头文件 / 局部作用域可用 |
+| `using namespace std;` | 引入整个命名空间 | 只放在 `.cpp` 或 `main` 里，别进头文件 |
+
+```cpp
+using std::cout;      // 只把 cout 拿出来
+cout << "hi\n";
+
+using namespace std;  // 整个 std 都可见，容易和自定义名字撞车
+```
+
+`::name` 表示全局作用域，`std::name` 表示标准库；两者冲突时用前缀写清楚。
+
+参考：老师《第一天 4-命名空间》。
+
+</details>
+
+
+#### 1.10. 缺省参数的硬规则（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：默认值只能从右往左给，而且只能给一次。
+
+```cpp
+void f(int a, int b = 10, int c = 20);   // 正确
+// void f(int a = 1, int b, int c);      // 错误：左边给了，右边没给
+```
+
+四条硬规则：
+
+1. **从右往左**：某个参数有默认值，它右边的所有参数都必须有默认值。
+2. **只能指定一次**：默认值只能出现在声明或定义其中一处，两边都写会编译错误。
+3. **声明与定义分离时写在声明里**：调用方只看得到声明，默认值必须让调用方看见。
+4. **声明和定义的参数列表要一致**（名字、个数、类型），只有默认值放在声明处。
+
+```cpp
+// my.h
+void f(int a, int b = 10);   // 默认值写这里
+
+// my.cpp
+void f(int a, int b) { ... } // 这里不能再写 = 10
+```
+
+坑：默认参数和重载可能撞车：
+
+```cpp
+void g(int a);
+void g(int a, int b = 0);
+
+g(1);   // 两个都能匹配，二义性，编译错误
+```
+
+参考：老师《第二天 2-缺省参数》。
+
+</details>
+
+
+#### 1.11. 函数重载决议（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：重载只看参数列表，返回值不参与；能精确匹配就不做转换。
+
+判定之外的三条补充：
+
+- **返回值类型不参与重载**：`int f(int)` 和 `double f(int)` 不能共存。
+- **顶层 const 不区分**：`void f(int)` 与 `void f(const int)` 是同一个函数。
+- **数组 / 函数会退化**：`void f(int[])` 等价于 `void f(int*)`。
+
+**名称修饰（name mangling）**：编译器把参数类型编进函数名，链接器才能区分同名函数；`extern "C"` 会关掉修饰，所以 C 函数不能重载。
+
+**重载决议顺序**（从好到差）：
+
+1. 精确匹配：`int` 参数选 `f(int)`
+2. 类型提升：`char` → `int`、`float` → `double`
+3. 标准转换：`int` → `double`（可能丢精度）
+4. 用户定义转换：通过构造函数 / 转换运算符
+5. 可变参数 `...`（最差）
+
+```cpp
+void func(int);
+void func(double);
+
+char c = 'a';
+func(c);        // 提升成 int，选 func(int)
+float f = 1.5f;
+func(f);        // 提升成 double，选 func(double)
+func(3.14);     // 精确匹配 double
+func(1);        // 精确匹配 int
+```
+
+如果两个版本一样好，编译器报「二义性」（ambiguous），不会自己猜。
+
+**const 成员函数也能构成重载**：`f()` 和 `f() const` 按对象是否是 const 来选。
+
+参考：老师《第二天 4-函数重载》。
+
+</details>
 
 
 ### **2. 类与对象**
-#### 2.1. 类的成员访问权限
+#### 2.1. 类的成员访问权限（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
 
 类内成员的默认访问权限由定义时用的关键字决定：`class` 默认是 `private`，`struct` 默认是 `public`。默认私有和显式私有的成员在类外都不能直接访问，只能通过类提供的 `public` 成员函数。
 
@@ -295,7 +808,12 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
 | 对外接口 | 是类的对外接口 | 是类的内部实现细节 |
 | 派生类 | 派生类可以直接访问 | 派生类不能直接访问，只能通过基类的 `public` / `protected` 接口 |
 
-#### 2.2. 构造函数和析构函数
+</details>
+
+#### 2.2. 构造函数和析构函数（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
 
 构造函数管对象的“出生”，析构函数管对象的“死亡”，两者配对负责一个对象占用的资源。
 
@@ -378,8 +896,13 @@ delete p;   // 基类析构不是 virtual 时，Derived 的析构不会被调用
 
 只要这个类可能被继承、并可能通过基类指针删除，析构函数就必须声明为 `virtual`。
 
+</details>
 
-#### 2.3. 拷贝构造函数
+
+#### 2.3. 拷贝构造函数（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
 
 一句话：**用一个“已存在的对象”去初始化一个“正在创建的新对象”时调用**。
 
@@ -425,8 +948,13 @@ Student1 b = a;   // 浅拷贝：a.age 与 b.age 指向同一块内存
 
 只要类里有 `new`（持有资源），就必须三选一：**写深拷贝**、**`= delete` 禁止拷贝**、**改用 `std::string` / `std::vector` / 智能指针做成员**。这就是 Rule of Three 的实际后果（见 2.2 第 5 条）。
 
+</details>
 
-#### 2.4. 单例模式（Singleton）
+
+#### 2.4. 单例模式（Singleton）（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
 
 一句话：**全进程只允许存在一个对象，并由类自己提供一个统一的访问入口**。
 
@@ -488,6 +1016,437 @@ static A *getInstance() {
 | 把静态成员定义写进 `main` | 编译错误，静态成员只能在命名空间作用域定义 |
 
 判断口诀：**类里出现 `A` 的地方都必须是 `A&` 或 `A*`；一旦按值，就是复制，就会撞上 `= delete`。**
+
+</details>
+
+
+#### 2.5. 继承与访问权限（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+访问控制是**两套独立机制**，混在一起才觉得绕：
+
+| | 写在哪儿 | 回答什么问题 |
+| :--- | :--- | :--- |
+| 类内修饰 | 类体里的 `public:` / `protected:` / `private:` | 这个成员**谁能访问**（定“出身”） |
+| 继承修饰 | 继承列表的 `public Base` / `protected Base` / `private Base` | 继承来的成员在子类里**变成什么权限**（定“续传”） |
+
+![访问权限的可见范围](pics/access_modifier_scope.svg)
+
+**图一：权限就是可见范围。** 最内圈＝本类成员函数，中间环＝派生类成员函数，最外环＝类外代码。彩色覆盖到第几层，就是哪些位置能访问它。
+
+- `private` 只到最内圈
+- `protected` 到中间环
+- `public` 三层全包
+
+![继承修饰后的权限](pics/inheritance_permission_matrix.svg)
+
+**图二：继承只能收紧，不能放宽。** 规则是 `min(继承方式, 成员原权限)`：每行从左往右颜色只会变浅，永远不会变深。
+
+| 基类成员原本 | `public` 继承 | `protected` 继承 | `private` 继承 |
+| :--- | :--- | :--- | :--- |
+| `public` | `public` | `protected` | `private` |
+| `protected` | `protected` | `protected` | `private` |
+| `private` | 不可访问 | 不可访问 | 不可访问 |
+
+> **继承修饰不修改基类的成员权限**——`Base` 里的 `a` 仍是 `public`，只是 `D` 这个视角看到的是 `private`。同一个成员，父类与子类看到的权限可以不同。
+
+两个必记点：
+
+- **`private` 成员与继承方式无关**，任何方式都不可直接访问——它已经在最内圈，没有更靠内的位置可推。
+- `private` 继承会让基类的 `public` 成员在子类里也变 `private`，外部通过子类对象也访问不到，所以 `private` 继承通常该改用**成员对象组合**。
+
+**判断能不能访问，走两步**：
+
+1. 查矩阵，得出这个成员**在子类里的权限**；
+2. 回圆图，看**当前代码站在哪一圈**，够不够得着。
+
+例子：`class DerivedProt : protected Base` 里的 `a`（基类 `public`）→ 矩阵给出 `protected` → 圆图里 `protected` 只到中间环，而 `main` 在最外环 → 访问失败。
+
+默认规则：`class` 默认 `private` 成员 + `private` 继承；`struct` 默认 `public` 成员 + `public` 继承。
+
+示例代码见 [derived_class.cpp](Learning_files/15-derived_class/derived_class.cpp)。
+
+</details>
+
+
+#### 2.6. 类与对象的基本模型（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：类是模板，对象才是真正占内存的实例；成员函数全类共用，不进对象。
+
+```cpp
+class Student {
+public:
+    void show() const;              // 成员函数：代码只有一份，所有对象共用
+    void setAge(int age) { age_ = age; }
+private:
+    int age_;                       // 非静态数据成员：每个对象各有一份
+    static int count_;              // 静态成员：属于类，所有对象共用
+};
+```
+
+- 类定义本身不产生对象，也不分配对象的内存；`Student s;` 时才分配。
+- 对象里放的是**非静态数据成员**（按声明顺序排列，可能有对齐填充），外加一个隐藏的虚表指针（类有虚函数时）。
+- 成员函数、静态成员、常量、类型别名都不占对象空间。
+- 空类 `sizeof` 是 1，不是 0——标准要求每个对象有唯一地址。
+
+```cpp
+Student a, b;
+a.setAge(18);
+b.setAge(20);      // 各改各的，互不影响
+```
+
+封装：数据成员一般设为 `private`，只通过 `public` 成员函数读写，外部改不了内部实现。`class` 默认 `private`，`struct` 默认 `public`（见 2.1）。
+
+参考：老师《第二天 5-类与对象》。
+
+</details>
+
+
+#### 2.7. this 指针（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：`this` 是成员函数里指向「当前对象」的指针，编译器偷偷传给每个非静态成员函数。
+
+```cpp
+class A {
+    int x = 0;
+public:
+    void set(int x) {
+        this->x = x;   // 左边是成员，右边是参数，靠 this 区分
+    }
+};
+```
+
+- 类型：非 const 成员函数里是 `A* const`，const 成员函数里是 `const A*`（所以 const 函数改不了成员）。
+- 静态成员函数没有 `this`——它不属于任何对象。
+- `this` 不能被赋值（`this = ...` 编译错误）。
+
+**返回 `*this` 实现链式调用**：
+
+```cpp
+class A {
+    int x_ = 0;
+    int y_ = 0;
+public:
+    A& setX(int x) { this->x_ = x; return *this; }
+    A& setY(int y) { this->y_ = y; return *this; }
+};
+
+A a;
+a.setX(1).setY(2);   // 每次返回同一个对象的引用，可以继续点
+```
+
+**自赋值判断**：`if (this != &other)`，用于 `operator=`，防止 `a = a` 把自己的资源先释放掉。
+
+坑：通过空指针调用成员函数，只要函数里访问了成员，就会解引用空 `this`，直接段错误。
+
+参考：老师《第四天 3-this 指针》。
+
+</details>
+
+
+#### 2.8. 拷贝赋值运算符（🟡 持续关注）
+
+一句话：`operator=` 负责「已经存在的对象」之间的赋值，默认版本是浅拷贝。
+
+```cpp
+#include <cstring>   // std::memcpy
+
+class Buffer {
+public:
+    Buffer& operator=(const Buffer& other) {
+        if (this == &other) return *this;      // ① 挡掉 a = a
+        char* p = new char[other.len_];        // ② 先分配，成功后再释放
+        std::memcpy(p, other.data_, other.len_);
+        delete[] data_;
+        data_ = p;
+        len_  = other.len_;
+        return *this;                          // ③ 返回 *this，支持 a = b = c
+    }
+private:
+    char* data_ = nullptr;
+    size_t len_ = 0;
+};
+```
+
+三个细节都不能省：
+
+| 细节 | 不写的后果 |
+| :--- | :--- |
+| `if (this == &other)` | `a = a` 先把 `data_` 删掉，再从未释放的内存拷贝 |
+| 先 `new` 再 `delete` | `new` 抛异常时对象已被破坏，之后析构会二次释放 |
+| 返回 `*this` | `a = b = c` 编不过，或凭空多一次拷贝 |
+
+- 默认 `operator=` 逐个成员赋值，指针成员只抄地址 → 浅拷贝，和默认拷贝构造一样危险（见 2.3）。
+- 只要写了析构、拷贝构造、拷贝赋值中的任意一个，另外两个通常也要写（Rule of Three）。
+- 不允许复制的资源（fd、socket、锁）直接把两个都 `= delete`。
+
+参考：老师《第四天 2-拷贝构造与拷贝赋值》。
+
+
+#### 2.9. 单继承的对象模型（🟡 持续关注）
+
+一句话：派生类对象 = 一个基类子对象 + 自己的成员；基类子对象先构造。
+
+```cpp
+class Base {
+public:
+    Base() { }          // 派生类没写初始化列表时，自动调用这个
+    int b_ = 0;
+};
+
+class Derived : public Base {
+public:
+    Derived() : Base(), d_(0) { }   // 显式调用基类构造
+    int d_ = 0;
+};
+```
+
+- 内存布局：基类子对象通常放在最前面，派生类自己的成员跟在后面（单继承）。
+- 派生类构造函数**必须**让基类先构造：不写就调基类默认构造；基类没有默认构造时，必须在初始化列表里显式调用。
+- 析构顺序相反：先析构派生类，再自动调用基类析构。
+- 派生类指针可以隐式转成基类指针 / 引用（向上转型），反过来要 `static_cast` / `dynamic_cast`。
+
+```cpp
+Derived d;
+Base* p = &d;      // 隐式向上转型，安全
+p->b_;             // 只能访问基类那一部分
+
+Base copy = d;     // 按值复制：只复制基类子对象，派生部分被切掉（对象切片）
+```
+
+坑：按值传递派生类对象会发生**对象切片**，多态失效（见 2.14），参数应写 `Base&` 或 `Base*`。
+
+参考：老师《第五天 1-单继承》。
+
+
+#### 2.10. 多继承与二义性（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：多继承就是一个派生类里塞进多个基类子对象，同名成员要靠基类名区分。
+
+```cpp
+class Payment { public: void pay(); };
+class Order   { public: void pay(); };
+
+class OnlineOrder : public Payment, public Order {
+public:
+    void test() {
+        // pay();                 // 二义性：不知道调哪个
+        Payment::pay();           // 用基类名限定
+    }
+};
+```
+
+- 每个基类在派生类对象里都有独立的子对象，按继承列表顺序排列。
+- 不同基类的同名成员会冲突，必须写 `基类名::成员`。
+- 派生类指针转成不同基类指针时，地址可能不同（除第一个基类外要做偏移），编译器自动处理。
+- 菱形继承：`D` 同时继承 `B1`、`B2`，而 `B1`、`B2` 都继承 `A`，`D` 里会有两份 `A`，访问 `A` 的成员二义，还浪费空间。
+
+```cpp
+class A { public: int x_; };
+class B1 : virtual public A { };   // 虚继承：B1、B2 共享同一份 A
+class B2 : virtual public A { };
+class D  : public B1, public B2 { };
+
+D d;
+d.x_ = 1;    // 只有一份 A，不二义
+```
+
+虚继承让最底层的派生类负责构造虚基类，日常业务代码里应优先用组合代替多继承。
+
+参考：老师《第五天 2-多继承》。
+
+</details>
+
+
+#### 2.11. 构造 / 析构调用次序（🟢 已掌握）
+
+<details>
+<summary>点击展开</summary>
+
+一句话：构造是「基类 → 成员 → 自己」，析构完全反过来。
+
+含基类和成员对象时，构造顺序固定为：
+
+1. 基类子对象，按**继承列表**的顺序（多继承）
+2. 成员对象，按**类内声明**的顺序
+3. 派生类自己的构造函数体
+
+```cpp
+class Member { public: Member() { std::cout << "Member\n"; } };
+class Base   { public: Base()   { std::cout << "Base\n"; } };
+
+class Derived : public Base {
+public:
+    Derived() { std::cout << "Derived\n"; }
+private:
+    Member m_;      // 声明在类里，构造在 Base 之后
+};
+
+Derived d;
+// 输出：Base → Member → Derived
+```
+
+析构顺序：`Derived` → `Member` → `Base`。
+
+- 初始化列表里写的顺序**不影响**构造顺序；真正决定顺序的是继承列表和成员声明顺序。写反了 `-Wreorder` 会警告。
+- 多继承时，基类按继承列表从左到右构造；有虚基类时，虚基类最先构造。
+
+参考：老师《第五天 3-调用次序》。
+
+</details>
+
+
+#### 2.12. 运算符重载（🟡 持续关注）
+
+一句话：运算符重载就是给 `operator@` 写一个函数，让对象能像内置类型一样运算。
+
+学习顺序：先看 1.7 的 `<<` / `>>`、1.11 的重载决议，再回来看 2.8 的 `operator=` 和 2.13 的友元。
+
+```cpp
+a + b;   // 成员函数写法：a.operator+(b)
+         // 全局函数写法：operator+(a, b)
+```
+
+```cpp
+class Complex {
+public:
+    Complex(double r = 0, double i = 0) : real_(r), imag_(i) { }
+
+    // 成员函数：左操作数必须是 Complex 对象
+    Complex operator+(const Complex& other) const {
+        return Complex(real_ + other.real_, imag_ + other.imag_);
+    }
+
+    // 赋值运算符必须是成员函数，返回 *this 支持连续赋值
+    Complex& operator=(const Complex& other) {
+        if (this != &other) {
+            real_ = other.real_;
+            imag_ = other.imag_;
+        }
+        return *this;
+    }
+
+private:
+    double real_, imag_;
+};
+```
+
+规则：
+
+- **可重载**：算术 `+ - * / %`、关系 `== != < > <= >=`、逻辑 `&& || !`、位运算 `& | ^ ~ << >>`、赋值 `= += -=`、自增自减 `++ --`、下标 `[]`、函数调用 `()`、箭头 `->`。
+- **不可重载**：`.`、`.*`、`::`、`?:`、`sizeof`、`typeid`、`alignof` 等。
+- 不能创造新运算符；不能改优先级、结合性、操作数个数；至少有一个操作数是类 / 枚举类型。
+- `=`、`[]`、`()`、`->` 必须是成员函数；`<<` / `>>` 做流输入输出时通常写成全局函数（常配 `friend`）。
+
+坑：`operator+` 返回引用会返回局部对象 / 临时对象，必须按值返回；`operator=` 必须返回 `*this` 的引用。
+
+参考：[老师《第五天 4-运算符重载》](https://share.note.youdao.com/ynoteshare/index.html?id=76b9c42355f5a2facfd5b58721efd58b&type=notebook#/WEB81ed30c92f78f06a6a8685e0941b857e/5BF6BA75CCB6451982F9E4608413874E)。
+
+
+#### 2.13. 友元（🟡 持续关注）
+
+一句话：友元是类主动开的一扇后门，被授权的函数 / 类可以访问私有成员。
+
+```cpp
+class A {
+    int x_ = 0;
+    friend void print(const A& a);          // 友元函数
+    friend class B;                          // 友元类
+};
+
+void print(const A& a) {
+    std::cout << a.x_;   // 不是 A 的成员，但能访问 private
+}
+```
+
+特性：
+
+- **单向**：A 把 B 当友元，不代表 B 把 A 当友元。
+- **非传递**：A 信任 B、B 信任 C，A 不自动信任 C。
+- **不继承**：基类的友元不会自动成为派生类的友元。
+- **不是成员**：友元函数没有 `this`，对象要通过参数传进来。
+- 友元声明写在 `public` / `private` / `protected` 哪个区都一样，权限不受影响。
+
+典型用途：重载流运算符。`cout << obj` 的左操作数是 `ostream`，不可能写成成员函数，只能写成全局函数；又要读 `obj` 的私有成员，所以声明为友元：
+
+```cpp
+class A {
+    int x_ = 0;
+    friend std::ostream& operator<<(std::ostream& os, const A& a);
+};
+
+std::ostream& operator<<(std::ostream& os, const A& a) {
+    return os << a.x_;
+}
+```
+
+代价：友元破坏封装、增加耦合，能通过 `public` 接口解决就不要开友元。
+
+参考：老师《第五天 5-友元》。
+
+
+#### 2.14. 多态与虚函数（🟡 持续关注）
+
+一句话：多态就是「同一句调用，根据对象的真实类型执行不同版本」，靠虚函数在运行时决定。
+
+**静态绑定 vs 动态绑定**：
+
+| | 绑定时机 | 触发条件 |
+| :--- | :--- | :--- |
+| 静态绑定 | 编译期 | 普通函数、非虚函数、按值调用 |
+| 动态绑定 | 运行期 | 虚函数 + 通过基类指针 / 引用调用 |
+
+```cpp
+class Shape {
+public:
+    virtual void draw() const { std::cout << "Shape\n"; }
+    virtual ~Shape() { }                 // 基类析构必须是 virtual
+};
+
+class Circle : public Shape {
+public:
+    void draw() const override { std::cout << "Circle\n"; }
+};
+
+void render(const Shape& s) { s.draw(); }   // 引用：动态绑定
+
+Circle c;
+render(c);          // 输出 Circle
+```
+
+多态成立三个条件：
+
+1. 有继承关系；
+2. 派生类重写（override）基类的虚函数，签名一致；
+3. 通过基类指针或引用调用，不能按值。
+
+**虚函数表机制**：
+
+- 每个含虚函数的类有一张虚函数表（vtable），存着各个虚函数的地址；派生类重写后，表里换成派生类的函数地址。
+- 每个对象里有一个隐藏的虚表指针（vptr），指向所属类的 vtable。
+- 调用 `p->draw()` 时：取 `p` 的 vptr → 找到 vtable → 取出 `draw` 的地址 → 跳转执行。
+
+**虚析构**：`delete base_ptr;` 时，只有基类析构是 `virtual`，才会接着调用派生类析构；否则派生类那部分资源泄漏（见 2.2 第 6 条）。
+
+**对象切片**：`void f(Shape s)` 按值传参只复制基类部分，虚函数失效；要写 `Shape&` 或 `Shape*`。
+
+- `override` 让编译器检查签名是否真的重写；`final` 禁止继续重写 / 继承。
+- 纯虚函数 `virtual void draw() = 0;` 让类变成抽象类，不能实例化，只能当接口用。
+
+坑：构造函数和析构函数里调用虚函数不会多态——那时派生类部分还没构造好 / 已经析构了。
+
+参考：老师《第五天 6-多态》。
 
 
 ### **3. 内存管理**
