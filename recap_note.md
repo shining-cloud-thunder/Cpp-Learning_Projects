@@ -109,6 +109,26 @@
 **坑/代码**（可选）：能复现问题的最小例子。
 ```
 
+#### `std::cout` 和 `std::ostream` 是什么关系？
+
+**结论**：`std::ostream` 是**类**（类型），`std::cout` 是它的一个**全局对象**。
+
+```cpp
+std::ostream& print(std::ostream& os) {   // 参数类型是类
+    os << "hello";
+    return os;
+}
+
+print(std::cout);   // 传入的是对象
+```
+
+- `std::cin` 是 `std::istream` 的对象；`std::cerr`、`std::clog` 也都是 `std::ostream` 的对象。
+- `std::cout` 在 `<iostream>` 里定义，全局只有一个，程序启动时构造、`main` 返回后析构。
+- `operator<<` 能写成全局函数，就是因为第一个参数是 `std::ostream&`，`std::cout` 作为实参传进去。
+- 不能直接 `std::ostream os;`——流对象要绑定具体的缓冲区，标准库不允许随便造一个。
+
+**详见**：1.7 输入输出机制。
+
 #### 构造函数初始化列表 `a(x)` 里谁是成员、谁是形参？
 
 **问题**：`Foo(int x, int y) : a(x), b(y) {}` 冒号后面，圆括号左边和右边分别是什么？
