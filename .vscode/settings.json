@@ -1,0 +1,6 @@
+{
+    // 关闭按文件现有缩进自动探测，避免文件里旧的 2 空格缩进覆盖项目配置
+    "editor.detectIndentation": false,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true
+}

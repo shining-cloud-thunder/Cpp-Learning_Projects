@@ -32,6 +32,8 @@
 
 核心规则：**越不熟的越显眼**——只有 🟢 折叠，🟡 和 🔴 都保持展开。
 
+`📝 待练习` 是另一个维度：`Learning_files` 里没有对应练习代码，或代码没覆盖该节核心点的小节，在标题末尾追加这个标记；补完练习后删掉。它和掌握程度可以同时出现，例如 `（🟢 已掌握 · 📝 待练习）`。
+
 ```markdown
 #### 1.3. 缺省参数（🟢 已掌握）
 
@@ -108,6 +110,54 @@
 
 **坑/代码**（可选）：能复现问题的最小例子。
 ```
+
+#### `inline` 到底在解决什么问题？
+
+**结论**：`inline` 不只是「让函数展开」的建议，更关键的是**允许同一个函数 / 变量在多个 `.cpp` 里各有一份定义，链接时不报重复定义**。
+
+**为什么需要它**：
+
+```cpp
+// util.h
+int max(int a, int b) { return a > b ? a : b; }   // 普通函数写在头文件里
+```
+
+`a.cpp` 和 `b.cpp` 都 `#include "util.h"`，链接时就有两份 `max` 定义 → `multiple definition`。
+
+加上 `inline` 就允许这种「每个编译单元各有一份」的写法，链接器最后只保留一份：
+
+```cpp
+// util.h
+inline int max(int a, int b) { return a > b ? a : b; }
+```
+
+**三个常见用法**：
+
+1. 头文件里的小函数：加 `inline`，避免重复定义。
+2. 类内直接定义的成员函数：**默认就是 inline**，不用自己写。
+   ```cpp
+   class A {
+   public:
+       int get() const { return x_; }   // 隐式 inline
+   private:
+       int x_ = 0;
+   };
+   ```
+3. C++17 的 inline 变量：头文件里定义全局变量 / 静态成员也不重复。
+   ```cpp
+   inline int g_count = 0;                     // 头文件里可以放心写
+   class A { inline static int count_ = 0; };  // 不用再写类外定义
+   ```
+
+**容易误解的点**：
+
+- `inline` 只是**建议**，编译器可以选择不展开；`-O0` 下通常就不展开。取函数地址时也必须有真实的函数体。
+- 类内成员函数、`constexpr` 函数默认带 inline 属性。
+- `inline` 函数的**定义**必须在每个使用它的编译单元里可见，所以一般放头文件；只在头文件写声明、在某个 `.cpp` 写定义，链接会找不到。
+- 各个编译单元里的 inline 定义必须**完全一致**，否则是未定义行为。
+- `static inline` 和 `inline` 不一样：`static` 是内部链接，每个编译单元各有一份自己的副本；`inline` 是外部链接，最后合并成一份。
+
+**详见**：1.5 static & const、1.6 头文件包含。
 
 #### `std::cout` 和 `std::ostream` 是什么关系？
 
@@ -388,6 +438,8 @@ enum LogLevel {
 
 参考：老师《第一天 2-环境搭建与程序运行》。
 
+示例代码见 [helloworld.cpp](Learning_files/01-basics/helloworld.cpp)。
+
 </details>
 
 
@@ -401,9 +453,21 @@ enum LogLevel {
 namespace 写进头文件，用来避免命名冲突；`using namespace std;` 一般只放在 `.cpp` 或 `main` 里，不要写进头文件。
 
 ```cpp
-namespace my_project { void f(); }   // 头文件里用命名空间隔离
-using namespace std;                 // 只放在实现文件里
+namespace student {          // 同一类功能收拢在一起
+    int id;
+    std::string name;
+}
+
+namespace school {
+namespace student {          // 嵌套：school::student
+    std::string name;
+}
+}
+
+using namespace std;         // 只放在实现文件里，别写进头文件
 ```
+
+示例代码见 [namespace_intro.cpp](Learning_files/01-basics/namespace_intro.cpp)、[namespace_exer.hpp](Learning_files/01-basics/namespace_exer.hpp)。
 
 </details>
 
@@ -460,6 +524,21 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
   - 安全：返回 `static` 对象、全局对象、引用参数本身、`*this`
   - 危险：返回局部变量的引用 → 悬垂引用（未定义行为，`-Wreturn-local-addr`）
 
+##### 对应练习
+
+```cpp
+void edit_value(int& value) { value = 100; }   // 引用传参：改的是原变量
+int& get_value(int& value) { return value; }   // 引用返回：返回原变量本身
+
+int a = 10;
+edit_value(a);              // a 变成 100
+
+int arr[10] = {0};
+get_value(arr[0]) = 1000;   // 返回引用，可以直接当左值赋值
+```
+
+示例代码见 [Rt_test.cpp](Learning_files/03-reference_type/Rt_test.cpp)。
+
 </details>
 
 #### 1.3. 缺省参数（🟢 已掌握）
@@ -467,11 +546,23 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
 <details>
 <summary>点击展开</summary>
 
-使用缺省的函数时，尽量把右边的值赋好，调用时从左向右赋值
+使用缺省的函数时，尽量把右边的值赋好，调用时从左向右赋值。
+
+```cpp
+int add1(int a, int b)         { return a + b; }
+int add2(int a, int b = 0)     { return a + b; }
+int add3(int a = 0, int b = 0) { return a + b; }
+
+add1(1, 2);   // 两个都传
+add2(2);      // b 用默认值 0
+add3();       // 两个都用默认值
+```
+
+示例代码见 [default_p_test.cpp](Learning_files/04-default_parameter/default_p_test.cpp)。
 
 </details>
 
-#### 1.4. 函数重载（🟢 已掌握）
+#### 1.4. 函数重载（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -519,8 +610,30 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
 - 「要么类外定义、要么 `inline`」**只针对数据成员**；静态成员函数在类内直接写就行，不用补任何定义。
 - 真正导致 `undefined reference` 的是「**只声明、连初值都没有**」，而不只是「没写类外定义」：`static const int k;` 必然报错，`static const int k = 128;` 在不取地址时常常能过。
 
+##### 对应练习
 
-#### 1.6. 头文件包含与头文件保护（🟢 已掌握）
+```cpp
+class A { public: static int a; };
+int A::a = 100;              // 类内声明，类外定义一次
+
+int& num() {
+    static int b = 1000;     // 函数内 static：只初始化一次
+    return b;
+}
+
+class Dish {
+    const std::string m_name;   // const 成员：只能走初始化列表
+    const int m_price;
+public:
+    Dish(std::string name, int price) : m_name(name), m_price(price) {}
+    std::string printName() const { return m_name; }   // 常成员函数
+};
+```
+
+示例代码见 [static_introduction.cpp](Learning_files/10-static/static_introduction.cpp)、[const_review.cpp](Learning_files/14-const_review/const_review.cpp)。
+
+
+#### 1.6. 头文件包含与头文件保护（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -544,10 +657,10 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
 
 ```cpp
 // 写法一：include guard，所有编译器都支持
-#ifndef MY_HEADER_H
-#define MY_HEADER_H
+#ifndef NETWORK_SERVER_HPP
+#define NETWORK_SERVER_HPP
 
-void f();          // 只放声明
+void init();       // 只放声明
 
 #endif
 ```
@@ -563,8 +676,7 @@ void f();
 
 ```cpp
 extern "C" {
-#include <stdio.h>
-#include "my_c_lib.h"
+#include <sys/socket.h>   // 你的 namespace_exer.hpp 就是这么包的
 }
 ```
 
@@ -584,10 +696,12 @@ void c_function(void);
 
 参考：老师《第一天 3-头文件包含》。
 
+示例代码见 [namespace_exer.hpp](Learning_files/01-basics/namespace_exer.hpp)。
+
 </details>
 
 
-#### 1.7. 输入输出机制（iostream）（🟢 已掌握）
+#### 1.7. 输入输出机制（iostream）（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -618,6 +732,17 @@ std::cin >> width >> height;
 - `std::endl` 等于 `'\n'` 再加一次刷新缓冲区；频繁输出时用 `'\n'` 更快。
 - `cin >> x` 返回 `cin` 本身，可以放进条件里判断读取是否成功：`while (std::cin >> x) { ... }`。
 - 读取失败后要 `std::cin.clear()` 清状态，再用 `ignore()` 丢掉缓冲区里的坏字符。
+
+##### 对应练习
+
+```cpp
+int a = 10;
+std::cout << a << std::endl;   // 没有占位符，直接输出变量的值
+std::cin >> a;                 // 从键盘读回 a
+std::cout << a << std::endl;
+```
+
+示例代码见 [cin_cout_feature.cpp](Learning_files/01-basics/cin_cout_feature.cpp)。
 
 参考：老师《第一天 5-输入输出机制》。
 
@@ -667,12 +792,27 @@ printf("%s\n", c);
 - `find` 返回的是 `size_t`，不要用 `int` 接；判断失败用 `!= std::string::npos`，不要和 `-1` 比。
 - `s[100]` 越界是未定义行为，需要检查时用 `at()`。
 
+##### 对应练习
+
+```cpp
+std::string str1 = "hello world!";
+std::string str2 = "nihao";
+
+std::string str3 = str1 + str2;          // 拼接
+std::cout << str3.length() << '\n';      // 长度
+std::cout << str1.compare(str2) << '\n'; // 比较
+```
+
+你目前练过的是拼接、比较、长度；`find`、`c_str`、`to_string` 还没写，回头补到 `string_test.cpp`。
+
+示例代码见 [string_test.cpp](Learning_files/05-string/string_test.cpp)。
+
 参考：老师《第二天 3-字符串 string》。
 
 </details>
 
 
-#### 1.9. 命名空间进阶（🟢 已掌握）
+#### 1.9. 命名空间进阶（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -682,25 +822,27 @@ printf("%s\n", c);
 **嵌套命名空间**：
 
 ```cpp
-namespace School {
-namespace Student {
-    int number;
+namespace school {
+namespace student {
+    std::string name;
+    int age;
 }
 }
 
 // C++17 可以写成
-namespace School::Student {
-    int number;
+namespace school::student {
+    int id;
 }
 ```
 
-访问要逐层写：`School::Student::number`。
+访问要逐层写：`school::student::name`。
 
 **匿名命名空间**：没有名字，成员只在当前 `.cpp` 可见，效果类似给全局变量 / 函数加 `static`：
 
 ```cpp
 namespace {
-    int file_local_count = 0;   // 别的文件链接不到
+    std::string msg;   // 别的文件链接不到
+    int code;
 }
 ```
 
@@ -724,12 +866,14 @@ using namespace std;  // 整个 std 都可见，容易和自定义名字撞车
 
 `::name` 表示全局作用域，`std::name` 表示标准库；两者冲突时用前缀写清楚。
 
+示例代码见 [namespace_intro.cpp](Learning_files/01-basics/namespace_intro.cpp)。
+
 参考：老师《第一天 4-命名空间》。
 
 </details>
 
 
-#### 1.10. 缺省参数的硬规则（🟢 已掌握）
+#### 1.10. 缺省参数的硬规则（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -767,10 +911,12 @@ g(1);   // 两个都能匹配，二义性，编译错误
 
 参考：老师《第二天 2-缺省参数》。
 
+示例代码见 [default_p_test.cpp](Learning_files/04-default_parameter/default_p_test.cpp)。你代码里的 `add2(int a, int b = 0)` 是第 1 条，`add3(int a = 0, int b = 0)` 是右边全部给默认值的情况。
+
 </details>
 
 
-#### 1.11. 函数重载决议（🟢 已掌握）
+#### 1.11. 函数重载决议（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -815,7 +961,7 @@ func(1);        // 精确匹配 int
 
 
 ### **2. 类与对象**
-#### 2.1. 类的成员访问权限（🟢 已掌握）
+#### 2.1. 类的成员访问权限（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -827,6 +973,22 @@ func(1);        // 精确匹配 int
 | 谁能访问 | 任何代码（类外、类内、派生类都可） | 只有本类的成员函数和友元 |
 | 对外接口 | 是类的对外接口 | 是类的内部实现细节 |
 | 派生类 | 派生类可以直接访问 | 派生类不能直接访问，只能通过基类的 `public` / `protected` 接口 |
+
+```cpp
+class Base {
+public:    int a = 10;   // 类外、派生类都能访问
+protected:  int b = 20;   // 只有本类和派生类能访问
+private:    int c = 30;   // 只有 Base 自己（和友元）能访问
+};
+
+class DerivedPub : public Base {
+    void show() {
+        std::cout << a << b << '\n';   // a、b 都能用；c 不可见
+    }
+};
+```
+
+示例代码见 [derived_class.cpp](Learning_files/15-derived_class/derived_class.cpp)。
 
 </details>
 
@@ -845,11 +1007,15 @@ func(1);        // 精确匹配 int
 - 一旦自己写了带参构造，编译器就不再自动生成默认构造函数
 
 ```cpp
-class m_dynamic_arr{
+class DynamicArr {
+    int* arr;
+    int m_capacity;
+    int m_init_val;
 public:
-    // 冒号后面是初始化列表
-    m_dynamic_arr(int capacity, int init_val)
-        : capacity(capacity), init_val(init_val){ }
+    DynamicArr(int capacity, int init_val)
+        : m_capacity(capacity), m_init_val(init_val) {
+        arr = new int[capacity];   // 构造里申请资源
+    }
 };
 ```
 
@@ -871,7 +1037,7 @@ Point(int x, int y) { x_ = x; y_ = y; }  // 先默认构造，再赋值
 - 职责：释放这个对象持有的资源
 
 ```cpp
-~m_dynamic_arr(){ delete[] arr; }
+~DynamicArr(){ delete[] arr; }
 ```
 
 - 构造里 `new` 配析构里 `delete`，`new[]` 配 `delete[]`，两者不能混用（`new[]` 配 `delete` 是未定义行为）
@@ -886,11 +1052,12 @@ Point(int x, int y) { x_ = x; y_ = y; }  // 先默认构造，再赋值
 
 ```cpp
 {
-    m_dynamic_arr a(10, 0);   // 构造：申请内存
-}                             // 出作用域：自动 delete[]，无需手动写
+    DynamicArr a(10, 0);   // 构造：new int[10]
+    LcdDevice lcd;         // 构造：open + mmap
+}                          // 出作用域：自动 delete[] / munmap + close
 ```
 
-这也是为什么 `my_arr.delete_m_dynamic_arr();` 不该出现在 `main` 里——资源的释放责任属于对象自己，不属于调用者。
+这也是为什么释放内存不该写成一个 `delete_xxx()` 让 `main` 手动调用——资源的释放责任属于对象自己，不属于调用者。
 
 ##### 5. 析构函数要 `delete`，就必须考虑拷贝
 
@@ -915,6 +1082,8 @@ delete p;   // 基类析构不是 virtual 时，Derived 的析构不会被调用
 ```
 
 只要这个类可能被继承、并可能通过基类指针删除，析构函数就必须声明为 `virtual`。
+
+示例代码见 [construction&destruction_function.cpp](Learning_files/08-construction&destruction_function/construction&destruction_function.cpp)、[mem_management.cpp](Learning_files/09-mem_manage/mem_management.cpp)。
 
 </details>
 
@@ -967,6 +1136,8 @@ Student1 b = a;   // 浅拷贝：a.age 与 b.age 指向同一块内存
 ```
 
 只要类里有 `new`（持有资源），就必须三选一：**写深拷贝**、**`= delete` 禁止拷贝**、**改用 `std::string` / `std::vector` / 智能指针做成员**。这就是 Rule of Three 的实际后果（见 2.2 第 5 条）。
+
+示例代码见 [copy_constructor_test.cpp](Learning_files/12-copy_constructor/copy_constructor_test.cpp)。你的拷贝构造只深拷贝了 `age`、漏了 `name`，正好对应上面的坑一。
 
 </details>
 
@@ -1037,10 +1208,14 @@ static A *getInstance() {
 
 判断口诀：**类里出现 `A` 的地方都必须是 `A&` 或 `A*`；一旦按值，就是复制，就会撞上 `= delete`。**
 
+示例代码见 [Eager initialization.cpp](Learning_files/11-singleton_pattern/Eager%20initialization.cpp)、[Lazy initialization.cpp](Learning_files/11-singleton_pattern/Lazy%20initialization.cpp)、[singleton_test.cpp](Learning_files/11-singleton_pattern/singleton_test.cpp)。
+
+注意：你的 Eager / Lazy 版把 `~Data()` 写成了 public，和上面第 ④ 条不一致；外部 `delete &Data::getInstance()` 会删掉静态对象。建议把析构改成 private。
+
 </details>
 
 
-#### 2.5. 继承与访问权限（🟢 已掌握）
+#### 2.5. 继承与访问权限（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -1091,7 +1266,7 @@ static A *getInstance() {
 </details>
 
 
-#### 2.6. 类与对象的基本模型（🟢 已掌握）
+#### 2.6. 类与对象的基本模型（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -1122,6 +1297,8 @@ b.setAge(20);      // 各改各的，互不影响
 
 封装：数据成员一般设为 `private`，只通过 `public` 成员函数读写，外部改不了内部实现。`class` 默认 `private`，`struct` 默认 `public`（见 2.1）。
 
+示例代码见 [class_test.cpp](Learning_files/07-class/class_test.cpp)。你的 `animal` 里 `name` / `age` 还是 public，练习时把它们改成 private，再通过 `eat()` / `sleep()` 访问。
+
 参考：老师《第二天 5-类与对象》。
 
 </details>
@@ -1135,37 +1312,37 @@ b.setAge(20);      // 各改各的，互不影响
 一句话：`this` 是成员函数里指向「当前对象」的指针，编译器偷偷传给每个非静态成员函数。
 
 ```cpp
-class A {
-    int x = 0;
+class Dish {
+    std::string m_name;
+    int m_price;
 public:
-    void set(int x) {
-        this->x = x;   // 左边是成员，右边是参数，靠 this 区分
+    Dish(std::string name, int price) {
+        this->m_name = name;    // 参数和成员同名，靠 this 区分
+        this->m_price = price;
     }
+    Dish& setName(std::string m_name) { this->m_name = m_name; return *this; }
+    Dish& setPrice(int m_price) { this->m_price = m_price; return *this; }
 };
 ```
 
-- 类型：非 const 成员函数里是 `A* const`，const 成员函数里是 `const A*`（所以 const 函数改不了成员）。
+- 类型：非 const 成员函数里是 `Dish* const`，const 成员函数里是 `const Dish*`（所以 const 函数改不了成员）。
 - 静态成员函数没有 `this`——它不属于任何对象。
 - `this` 不能被赋值（`this = ...` 编译错误）。
 
 **返回 `*this` 实现链式调用**：
 
 ```cpp
-class A {
-    int x_ = 0;
-    int y_ = 0;
-public:
-    A& setX(int x) { this->x_ = x; return *this; }
-    A& setY(int y) { this->y_ = y; return *this; }
-};
-
-A a;
-a.setX(1).setY(2);   // 每次返回同一个对象的引用，可以继续点
+Dish d2("Mutton", 50);
+d2.setPrice(200).setName("Beef");   // 每次返回同一个对象的引用，可以继续点
 ```
 
 **自赋值判断**：`if (this != &other)`，用于 `operator=`，防止 `a = a` 把自己的资源先释放掉。
 
 坑：通过空指针调用成员函数，只要函数里访问了成员，就会解引用空 `this`，直接段错误。
+
+你的 `comparePrice(Dish& other)` 里 `return *this;` / `return other;` 也是 `this` 的用法。
+
+示例代码见 [this_ptr_exer.cpp](Learning_files/13-this_ptr/this_ptr_exer.cpp)。
 
 参考：老师《第四天 3-this 指针》。
 
@@ -1210,6 +1387,8 @@ private:
 
 参考：老师《第四天 2-拷贝构造与拷贝赋值》。
 
+示例代码见 [Message_class.hpp](Learning_files/12-copy_constructor/Message_class.hpp)、[Message_test.cpp](Learning_files/12-copy_constructor/Message_test.cpp)。你的 `Message::operator=` 目前只声明没实现，可以对着 `Message_test.cpp` 补自赋值和连续赋值。
+
 
 #### 2.9. 单继承的对象模型（🟡 持续关注）
 
@@ -1243,6 +1422,8 @@ Base copy = d;     // 按值复制：只复制基类子对象，派生部分被�
 ```
 
 坑：按值传递派生类对象会发生**对象切片**，多态失效（见 2.14），参数应写 `Base&` 或 `Base*`。
+
+示例代码见 [derived_class.cpp](Learning_files/15-derived_class/derived_class.cpp)。你的 `DerivedPub : public Base` 就是单继承；它还没写构造函数，练习时可以补一个 `DerivedPub() : Base() {}` 验证“基类先构造”。
 
 参考：老师《第五天 1-单继承》。
 
@@ -1284,12 +1465,14 @@ d.x_ = 1;    // 只有一份 A，不二义
 
 虚继承让最底层的派生类负责构造虚基类，日常业务代码里应优先用组合代替多继承。
 
+示例代码见 [multi_inherit.cpp](Learning_files/15-derived_class/multi_inherit.cpp)。你的 `OnlineOrder : public Payment, public Order` 会先构造 `Payment`、再构造 `Order`，和继承列表顺序一致。
+
 参考：老师《第五天 2-多继承》。
 
 </details>
 
 
-#### 2.11. 构造 / 析构调用次序（🟢 已掌握）
+#### 2.11. 构造 / 析构调用次序（🟢 已掌握 · 📝 待练习）
 
 <details>
 <summary>点击展开</summary>
@@ -1322,6 +1505,8 @@ Derived d;
 - 初始化列表里写的顺序**不影响**构造顺序；真正决定顺序的是继承列表和成员声明顺序。写反了 `-Wreorder` 会警告。
 - 多继承时，基类按继承列表从左到右构造；有虚基类时，虚基类最先构造。
 
+示例代码见 [multi_inherit.cpp](Learning_files/15-derived_class/multi_inherit.cpp)。你的 `OnlineOrder` 构造函数里写了 `Payment(p)` 和 `Order(...)`，但真正顺序仍由继承列表 `public Payment, public Order` 决定。
+
 参考：老师《第五天 3-调用次序》。
 
 </details>
@@ -1339,27 +1524,31 @@ a + b;   // 成员函数写法：a.operator+(b)
 ```
 
 ```cpp
-class Complex {
+class Order {
 public:
-    Complex(double r = 0, double i = 0) : real_(r), imag_(i) { }
-
-    // 成员函数：左操作数必须是 Complex 对象
-    Complex operator+(const Complex& other) const {
-        return Complex(real_ + other.real_, imag_ + other.imag_);
+    // 重载 +=：order += "item3";
+    Order& operator+=(const std::string& item) {
+        items_.push_back(item);
+        return *this;            // 返回引用，支持连续 +=
     }
-
-    // 赋值运算符必须是成员函数，返回 *this 支持连续赋值
-    Complex& operator=(const Complex& other) {
-        if (this != &other) {
-            real_ = other.real_;
-            imag_ = other.imag_;
-        }
-        return *this;
-    }
-
 private:
-    double real_, imag_;
+    std::vector<std::string> items_;
 };
+
+class OnlineOrder : public Order {
+public:
+    // 重载 ==：比较两个订单号
+    bool operator==(const OnlineOrder& other) const {
+        return order_id_ == other.order_id_;
+    }
+private:
+    std::string order_id_;
+};
+```
+
+```cpp
+Order order;
+order += "item3";   // 调用 Order::operator+=
 ```
 
 规则：
@@ -1369,7 +1558,9 @@ private:
 - 不能创造新运算符；不能改优先级、结合性、操作数个数；至少有一个操作数是类 / 枚举类型。
 - `=`、`[]`、`()`、`->` 必须是成员函数；`<<` / `>>` 做流输入输出时通常写成全局函数（常配 `friend`）。
 
-坑：`operator+` 返回引用会返回局部对象 / 临时对象，必须按值返回；`operator=` 必须返回 `*this` 的引用。
+坑：`operator+=` / `operator=` 要返回 `*this` 的引用才能连续写；`operator==` 返回 `bool`；`operator+` 返回新对象，按值返回。`operator=` 的细节见 2.8。
+
+示例代码见 [operation_overloading.cpp](Learning_files/16-operation_overloading/operation_overloading.cpp)。
 
 参考：[老师《第五天 4-运算符重载》](https://share.note.youdao.com/ynoteshare/index.html?id=76b9c42355f5a2facfd5b58721efd58b&type=notebook#/WEB81ed30c92f78f06a6a8685e0941b857e/5BF6BA75CCB6451982F9E4608413874E)。
 
@@ -1379,14 +1570,14 @@ private:
 一句话：友元是类主动开的一扇后门，被授权的函数 / 类可以访问私有成员。
 
 ```cpp
-class A {
-    int x_ = 0;
-    friend void print(const A& a);          // 友元函数
-    friend class B;                          // 友元类
+class Complex {
+    double real, imag;
+    // 友元函数：允许下面的非成员函数访问 private 成员
+    friend std::ostream& operator<<(std::ostream& os, const Complex& c);
 };
 
-void print(const A& a) {
-    std::cout << a.x_;   // 不是 A 的成员，但能访问 private
+std::ostream& operator<<(std::ostream& os, const Complex& c) {
+    return os << c.real << " + " << c.imag << "i";
 }
 ```
 
@@ -1398,20 +1589,21 @@ void print(const A& a) {
 - **不是成员**：友元函数没有 `this`，对象要通过参数传进来。
 - 友元声明写在 `public` / `private` / `protected` 哪个区都一样，权限不受影响。
 
-典型用途：重载流运算符。`cout << obj` 的左操作数是 `ostream`，不可能写成成员函数，只能写成全局函数；又要读 `obj` 的私有成员，所以声明为友元：
+典型用途：重载流运算符。`cout << obj` 的左操作数是 `ostream`，不可能写成成员函数，只能写成全局函数；又要读 `obj` 的私有成员，所以声明为友元。
+
+**友元类**则是一次授权整个类：
 
 ```cpp
-class A {
-    int x_ = 0;
-    friend std::ostream& operator<<(std::ostream& os, const A& a);
+class Player {
+    friend class Enemy;   // Enemy 的所有成员函数都能访问 Player 的 private
 };
-
-std::ostream& operator<<(std::ostream& os, const A& a) {
-    return os << a.x_;
-}
 ```
 
+注意：你的 `class_exer.cpp` 里写的是 `friend Player;`，少了 `class`，正确写法是 `friend class Player;`。
+
 代价：友元破坏封装、增加耦合，能通过 `public` 接口解决就不要开友元。
+
+示例代码见 [friend_function.cpp](Learning_files/17-friend_function/friend_function.cpp)、[class_exer.cpp](Learning_files/18-friend_class/class_exer.cpp)。
 
 参考：老师《第五天 5-友元》。
 
@@ -1466,11 +1658,160 @@ render(c);          // 输出 Circle
 
 坑：构造函数和析构函数里调用虚函数不会多态——那时派生类部分还没构造好 / 已经析构了。
 
+##### 对应练习
+
+```cpp
+EchoHandler echo;
+LoginHandler login("alice");
+
+IHandler* hs[2] = {&echo, &login};   // 基类指针数组装不同派生类
+for (int i = 0; i < 2; ++i) {
+    hs[i]->handle(STDOUT_FILENO, "hello");   // 同一句调用，两种输出
+}
+```
+
+`IHandler` 的定义见 2.15。示例代码见 [abstract_class.cpp](Learning_files/19-abstract_class/abstract_class.cpp)。
+
 参考：老师《第五天 6-多态》。
 
 
+#### 2.15. 抽象类（🟡 持续关注）
+
+一句话：含至少一个**纯虚函数**的类叫抽象类，不能创建对象，只能当基类。
+
+```cpp
+class IHandler {
+public:
+    virtual ~IHandler() {}   // 接口类必须有虚析构（见 2.17）
+
+    // 纯虚函数：只声明不实现，强制派生类给出自己的版本
+    virtual void handle(int fd, const std::string& msg) const = 0;
+    virtual std::string name() const = 0;
+};
+
+class EchoHandler : public IHandler {
+public:
+    void handle(int fd, const std::string& msg) const override {
+        dprintf(fd, "ECHO: %s\n", msg.c_str());   // dprintf：printf 的“写进 fd 版”
+    }
+    std::string name() const override { return "EchoHandler"; }
+};
+
+int main() {
+    // IHandler h;             // 错误：抽象类不能实例化
+    EchoHandler echo;
+    IHandler* p = &echo;       // 基类指针指向派生类
+    p->handle(1, "hello");     // 动态绑定：输出 ECHO: hello
+}
+```
+
+- 纯虚函数语法：`virtual 返回值 函数名(参数) = 0;`，可以有函数体，但一般不需要。
+- 派生类必须实现**所有**纯虚函数；漏一个，派生类自己也会变成抽象类。
+- 抽象类可以有构造函数（供派生类调用）、普通成员函数、成员变量，只是不能直接创建对象。
+- 抽象类可以有指针 / 引用：`IHandler*`、`IHandler&` 用来统一操作所有派生类，这是多态的接口层。
+- 接口类：只有纯虚函数 + 虚析构，没有数据成员，通常再配一个 `I` 前缀（如 `IHandler`）。
+
+坑：`IHandler h;`、`new IHandler` 都编译不过；抽象类的构造函数只能由派生类在初始化列表里调用。
+
+示例代码见 [abstract_class.cpp](Learning_files/19-abstract_class/abstract_class.cpp)。
+
+参考：老师《第六天 1-抽象类》。
+
+
+#### 2.16. 虚拟继承（🟡 持续关注 · 📝 待练习）
+
+一句话：菱形继承里让多个中间基类**共享同一份祖先子对象**，靠 `virtual` 继承实现。
+
+```cpp
+class A {
+public:
+    explicit A(int x = 0) : x_(x) {}
+    int x_;
+};
+
+class B1 : virtual public A { };
+class B2 : virtual public A { };
+class D  : public B1, public B2 { };
+
+int main() {
+    D d;
+    d.x_ = 1;      // 只有一份 A，不二义
+}
+```
+
+普通多继承的菱形问题：
+
+- `D` 里有两份 `A` 子对象（B1 一份、B2 一份）→ 数据冗余；
+- `d.x_` 不知道访问哪一份 → 二义性；
+- `A` 被构造 / 析构两次 → 资源重复管理。
+
+虚拟继承的内存与构造：
+
+- 编译器给含虚继承的类生成**虚基类表**（vbtable），对象里放**虚基类指针**（vbptr），记录虚基类子对象的偏移；访问 `x_` 时通过偏移间接寻址。
+- 虚基类由**最底层派生类**直接构造，中间类的初始化列表里对 `A` 的构造会被忽略（但代码仍要写，因为 B1 / B2 也可能单独被实例化）。
+- 构造顺序：虚基类 → 非虚基类（按继承列表）→ 成员 → 派生类自身；析构完全相反。
+
+```cpp
+class D : public B1, public B2 {
+public:
+    D(int x) : A(x), B1(), B2() { }   // 最底层负责构造 A
+};
+```
+
+坑：虚拟继承会改变对象布局和指针偏移，能不用就不用；业务代码优先用组合代替菱形继承。
+
+参考：老师《第六天 2-虚拟继承》。
+
+
+#### 2.17. 虚析构函数（🟡 持续关注 · 📝 待练习）
+
+一句话：基类析构声明为 `virtual` 后，`delete 基类指针` 才会先调用派生类析构，再调用基类析构。
+
+```cpp
+class Base {
+public:
+    Base()  { std::cout << "Base 构造\n"; }
+    virtual ~Base() { std::cout << "Base 析构\n"; }   // 关键
+};
+
+class Derived : public Base {
+public:
+    Derived() { std::cout << "Derived 构造\n"; }
+    ~Derived() override { std::cout << "Derived 析构\n"; }
+};
+
+int main() {
+    Base* p = new Derived();
+    delete p;
+    // 输出：Base 构造 → Derived 构造 → Derived 析构 → Base 析构
+}
+```
+
+如果 `~Base()` 不是虚函数：
+
+- `delete p;` 按指针的静态类型 `Base*` 调用 `~Base()`；
+- `Derived` 的析构不会执行，里面 `new` 出来的资源全部泄漏；
+- 派生类成员也不会被析构，这种删除行为属于未定义行为。
+
+什么时候必须虚析构：
+
+| 场景 | 是否需要 |
+| :--- | :--- |
+| 类可能被继承，且可能通过基类指针 `delete` | 必须 |
+| 抽象类 / 接口类 | 必须（即使当前没有派生类） |
+| 类不被继承，或从不通过基类指针删除 | 不需要 |
+
+- 虚析构依赖虚函数表：派生类的虚表里存的是派生类析构地址，`delete` 时动态绑定到最底层的析构，然后沿继承链自动向上调用。
+- 只要类里有虚函数，通常就应该把析构也写成 `virtual`。
+- `override` 用在析构上可以，但更常见的是只在基类写 `virtual`，派生类写 `~Derived()` 即可。
+
+坑：构造函数 / 析构函数里调用虚函数不会多态（见 2.14）。
+
+参考：老师《第六天 3-虚析构函数》。
+
+
 ### **3. 内存管理**
-#### 3.1. 进程的内存布局
+#### 3.1. 进程的内存布局（📝 待练习）
 
 一个进程看到的是一片连续的虚拟地址空间，实际被切成权限和生命周期各不相同的几段：
 
@@ -1492,19 +1833,29 @@ render(c);          // 输出 Circle
 `new` 不是“创建一个指针”，而是**在堆上创建对象，然后把它的地址返回**：
 
 ```cpp
-A *p = new A();   // ① operator new(sizeof(A)) 申请空间
-                  // ② 在这块内存上调用 A()  ← 这一步才让字节串变成“对象”
-                  // ③ 返回对象地址
+DynamicArr *p = new DynamicArr(10, 0);   // ① operator new(sizeof(DynamicArr)) 申请空间
+                                         // ② 在这块内存上调用 DynamicArr(10, 0)
+                                         // ③ 返回对象地址
 ```
 
 - 指针变量 `p` 自己还在栈上，堆上的是那个对象；`p` 只是存着它的地址。
-- `delete p;` 是镜像的两步：先调析构函数 `~A()`，再归还内存。
-- 对比 `malloc(sizeof(A))`：只申请空间、**不调用构造函数**，所以 `new` 配 `delete`、`malloc` 配 `free`，两套不能混。
+- `delete p;` 是镜像的两步：先调析构函数 `~DynamicArr()`，再归还内存。
+- 对比 `malloc(sizeof(DynamicArr))`：只申请空间、**不调用构造函数**，所以 `new` 配 `delete`、`malloc` 配 `free`，两套不能混。
 - 括号有区别：`new int;` 未初始化、`new int();` 零初始化、`new int(5);` 初始化为 5。对自定义类无差别（都调用默认构造）。
 - `new[]` 必须配 `delete[]`，配 `delete` 是未定义行为。
 
+```cpp
+int* p1 = new int(1);     // 单个
+delete p1;
+
+int* arr = new int[10];   // 数组
+delete[] arr;
+```
+
+示例代码见 [mem_management.cpp](Learning_files/09-mem_manage/mem_management.cpp)。你的 `DynamicArr` 在构造函数里 `new int[capacity]`，析构里 `delete[] arr`，就是这一节的完整闭环。
+
 ### **4. 系统编程**
-#### 4.1. 非阻塞 I/O
+#### 4.1. 非阻塞 I/O（📝 待练习）
 
 把文件描述符设为非阻塞后，调用同样的 `read` / `recv` / `write`，如果数据没准备好（写方向是内核缓冲区已满），系统调用不会阻塞等待，而是立即返回 `-1`，并把 `errno` 置为 `EAGAIN` 或 `EWOULDBLOCK`（Linux 上两者是同一个值）。程序可以继续做别的事，通常配合 select/poll/epoll/kqueue 等多路复用使用。
 
