@@ -35,7 +35,7 @@
 `📝 待练习` 是另一个维度：`Learning_files` 里没有对应练习代码，或代码没覆盖该节核心点的小节，在标题末尾追加这个标记；补完练习后删掉。它和掌握程度可以同时出现，例如 `（🟢 已掌握 · 📝 待练习）`。
 
 ```markdown
-#### 1.3. 缺省参数（🟢 已掌握）
+#### N.M. 小节名（🟢 已掌握）
 
 <details>
 <summary>点击展开</summary>
@@ -44,7 +44,7 @@
 
 </details>
 
-#### 2.14. 多态与虚函数（🔴 基本不会）
+#### N.M. 小节名（🔴 基本不会）
 
 正文直接写，不折叠。
 ```
@@ -450,17 +450,17 @@ enum LogLevel {
 <details>
 <summary>点击展开</summary>
 
-namespace 写进头文件，用来避免命名冲突；`using namespace std;` 一般只放在 `.cpp` 或 `main` 里，不要写进头文件。
+namespace 常写进头文件，用来避免命名冲突；但头文件里只放声明，变量 / 函数定义放 `.cpp`，否则多个 `.cpp` 一包含就重复定义（C++17 可用 `inline` 变量）。`using namespace std;` 一般只放在 `.cpp` 或 `main` 里，不要写进头文件。
 
 ```cpp
-namespace student {          // 同一类功能收拢在一起
-    int id;
-    std::string name;
+namespace student {          // 头文件里只放声明，定义放 .cpp
+    extern int id;
+    void init();
 }
 
 namespace school {
 namespace student {          // 嵌套：school::student
-    std::string name;
+    extern std::string name;
 }
 }
 
@@ -519,7 +519,7 @@ void f(const A& a);   // 只读别名：不复制，也不能通过 a 修改原�
 
 因为不复制、又避免了指针的空值和 `delete` 问题，**传大对象参数默认用 `const A&`**。
 
-- 调用方也必须用引用（或指针）接住，用值接会触发拷贝：`int& x = get_value(v);`
+- 想通过返回值改原对象，必须用引用接：`int& x = get_value(v);`；用 `int x = ...` 接只会得到一份拷贝。
 - 返回引用的安全前提：**被引用的对象必须活得比引用久**。
   - 安全：返回 `static` 对象、全局对象、引用参数本身、`*this`
   - 危险：返回局部变量的引用 → 悬垂引用（未定义行为，`-Wreturn-local-addr`）
@@ -608,7 +608,7 @@ add3();       // 两个都用默认值
 | **`static`**（全类一份） | 类外定义一次，或 `inline static` | 同上，走 `static` 规则，`inline static const int k = 128;` 一行搞定 |
 
 - 「要么类外定义、要么 `inline`」**只针对数据成员**；静态成员函数在类内直接写就行，不用补任何定义。
-- 真正导致 `undefined reference` 的是「**只声明、连初值都没有**」，而不只是「没写类外定义」：`static const int k;` 必然报错，`static const int k = 128;` 在不取地址时常常能过。
+- 真正导致 `undefined reference` 的是「只声明、既没有初值也没有类外定义」：`static const int k;` 单独写能编译，但一旦 odr-use（取地址、绑定引用等）就会链接错误；`static const int k = 128;` 在不取地址时常常能过。
 
 ##### 对应练习
 
@@ -890,7 +890,7 @@ void f(int a, int b = 10, int c = 20);   // 正确
 1. **从右往左**：某个参数有默认值，它右边的所有参数都必须有默认值。
 2. **只能指定一次**：默认值只能出现在声明或定义其中一处，两边都写会编译错误。
 3. **声明与定义分离时写在声明里**：调用方只看得到声明，默认值必须让调用方看见。
-4. **声明和定义的参数列表要一致**（名字、个数、类型），只有默认值放在声明处。
+4. **声明和定义的参数个数、类型、顺序要一致**；参数名可以不同，默认值只写在声明处。
 
 ```cpp
 // my.h
@@ -968,11 +968,11 @@ func(1);        // 精确匹配 int
 
 类内成员的默认访问权限由定义时用的关键字决定：`class` 默认是 `private`，`struct` 默认是 `public`。默认私有和显式私有的成员在类外都不能直接访问，只能通过类提供的 `public` 成员函数。
 
-| 对比项 | `public` | `private` |
-| :--- | :--- | :--- |
-| 谁能访问 | 任何代码（类外、类内、派生类都可） | 只有本类的成员函数和友元 |
-| 对外接口 | 是类的对外接口 | 是类的内部实现细节 |
-| 派生类 | 派生类可以直接访问 | 派生类不能直接访问，只能通过基类的 `public` / `protected` 接口 |
+| 对比项 | `public` | `protected` | `private` |
+| :--- | :--- | :--- | :--- |
+| 谁能访问 | 任何代码（类外、类内、派生类都可） | 本类和派生类的成员函数（友元也可） | 只有本类的成员函数和友元 |
+| 对外接口 | 是类的对外接口 | 否，主要给派生类用 | 否，是内部实现细节 |
+| 派生类 | 派生类可以直接访问 | 派生类可以直接访问 | 派生类不能直接访问，只能通过基类的 `public` / `protected` 接口 |
 
 ```cpp
 class Base {
@@ -1051,10 +1051,12 @@ Point(int x, int y) { x_ = x; y_ = y; }  // 先默认构造，再赋值
 ##### 4. RAII：把释放交给析构函数
 
 ```cpp
-{
-    DynamicArr a(10, 0);   // 构造：new int[10]
-    LcdDevice lcd;         // 构造：open + mmap
-}                          // 出作用域：自动 delete[] / munmap + close
+int main() {
+    {
+        DynamicArr a(10, 0);   // 构造：new int[10]
+        LcdDevice lcd;         // 构造：open + mmap
+    }                          // 出作用域：自动 delete[] / munmap + close
+}
 ```
 
 这也是为什么释放内存不该写成一个 `delete_xxx()` 让 `main` 手动调用——资源的释放责任属于对象自己，不属于调用者。
@@ -1064,8 +1066,8 @@ Point(int x, int y) { x_ = x; y_ = y; }  // 先默认构造，再赋值
 编译器默认生成的拷贝构造、拷贝赋值是**浅拷贝**，只复制指针本身：
 
 ```cpp
-m_dynamic_arr b = a;   // b.arr 与 a.arr 指向同一块堆内存
-                       // 两个对象析构时各 delete[] 一次 → double free
+DynamicArr b = a;   // b.arr 与 a.arr 指向同一块堆内存
+                     // 两个对象析构时各 delete[] 一次 → double free
 ```
 
 Rule of Three：析构函数、拷贝构造、拷贝赋值这三个只要需要其中一个，另外两个通常也要处理（拷贝的细节见 2.3）。三种做法：
@@ -1096,10 +1098,12 @@ delete p;   // 基类析构不是 virtual 时，Derived 的析构不会被调用
 一句话：**用一个“已存在的对象”去初始化一个“正在创建的新对象”时调用**。
 
 ```cpp
-Student s1("张三", 18);   // 普通构造
+int main() {
+    Student s1("张三", 18);   // 普通构造
 
-Student s2 = s1;          // 拷贝构造
-Student s3(s1);           // 拷贝构造，与上面完全等价
+    Student s2 = s1;          // 拷贝构造
+    Student s3(s1);           // 拷贝构造，与上面完全等价
+}
 ```
 
 `Student s2 = s1;` 里虽然出现了 `=`，但 `s2` 是此刻正在创建的新对象，所以调的是**拷贝构造**，不是赋值运算符。判断标准只有一条：**左边是不是正在被创建**。
@@ -1159,7 +1163,8 @@ class A {
     string m_name;
 
     A() {}                    // ② 私有构造：外部无法 A a; 也无法 new A
-    A(const A &) = delete;    // ③ 禁止拷贝：无法复制出第二份
+    A(const A &) = delete;    // ③ 禁止拷贝
+    A& operator=(const A &) = delete;   //    赋值也禁掉，防止 a = b
     ~A() {}                   // ④ 私有析构：外部无法 delete
 public:
     static A &getInstance() { return m_instance; }   // 唯一入口，返回引用
@@ -1193,9 +1198,9 @@ static A *getInstance() {
 }
 ```
 
-判断写在锁外，所以“检查 + 创建”不是原子的。修法是**锁内再检查一次**（双重检查）。
+判断写在锁外，所以“检查 + 创建”不是原子的。单纯在锁内再检查一次也不够：`m_instance` 是普通指针，锁外那次读仍然是数据竞争。C++11 起的稳妥写法是**函数内静态对象**（Meyers 单例），语言保证只初始化一次；或者用 `std::atomic<A*>` 配 acquire / release。
 
-##### 5. 单例的常见错误
+##### 4. 单例的常见错误
 
 | 写法 | 结果 |
 | :--- | :--- |
@@ -1203,7 +1208,7 @@ static A *getInstance() {
 | `A obj = A::getInstance();` | 按值接收同样要拷贝 → 编译错误 |
 | 只写 `static A m_instance;` 不写类外定义 | 链接错误 `undefined reference` |
 | 析构私有 + 用 `new` 创建 | 外部删不掉，进程结束析构也不跑 → 清理逻辑永远不执行 |
-| 析构 `public` 时外部 `delete A::getInstance();` | 静态指针悬垂，下次拿到野指针 |
+| 析构 `public` 时外部 `delete &A::getInstance();` | 静态对象被删掉，之后再访问就是悬垂引用 |
 | 把静态成员定义写进 `main` | 编译错误，静态成员只能在命名空间作用域定义 |
 
 判断口诀：**类里出现 `A` 的地方都必须是 `A&` 或 `A*`；一旦按值，就是复制，就会撞上 `= delete`。**
@@ -1286,13 +1291,15 @@ private:
 
 - 类定义本身不产生对象，也不分配对象的内存；`Student s;` 时才分配。
 - 对象里放的是**非静态数据成员**（按声明顺序排列，可能有对齐填充），外加一个隐藏的虚表指针（类有虚函数时）。
-- 成员函数、静态成员、常量、类型别名都不占对象空间。
+- 成员函数、静态成员、类型别名不占对象空间；**非静态 `const` 成员仍然占对象空间**，只是不能改。
 - 空类 `sizeof` 是 1，不是 0——标准要求每个对象有唯一地址。
 
 ```cpp
-Student a, b;
-a.setAge(18);
-b.setAge(20);      // 各改各的，互不影响
+int main() {
+    Student a, b;
+    a.setAge(18);
+    b.setAge(20);      // 各改各的，互不影响
+}
 ```
 
 封装：数据成员一般设为 `private`，只通过 `public` 成员函数读写，外部改不了内部实现。`class` 默认 `private`，`struct` 默认 `public`（见 2.1）。
@@ -1325,15 +1332,17 @@ public:
 };
 ```
 
-- 类型：非 const 成员函数里是 `Dish* const`，const 成员函数里是 `const Dish*`（所以 const 函数改不了成员）。
+- 类型：非 const 成员函数里是 `Dish*`，const 成员函数里是 `const Dish*`（所以 const 函数改不了成员）。
 - 静态成员函数没有 `this`——它不属于任何对象。
 - `this` 不能被赋值（`this = ...` 编译错误）。
 
 **返回 `*this` 实现链式调用**：
 
 ```cpp
-Dish d2("Mutton", 50);
-d2.setPrice(200).setName("Beef");   // 每次返回同一个对象的引用，可以继续点
+int main() {
+    Dish d2("Mutton", 50);
+    d2.setPrice(200).setName("Beef");   // 每次返回同一个对象的引用，可以继续点
+}
 ```
 
 **自赋值判断**：`if (this != &other)`，用于 `operator=`，防止 `a = a` 把自己的资源先释放掉。
@@ -1373,12 +1382,12 @@ private:
 };
 ```
 
-三个细节都不能省：
+三个细节都建议写（前两个保正确性，第三个保接口一致）：
 
 | 细节 | 不写的后果 |
 | :--- | :--- |
-| `if (this == &other)` | `a = a` 先把 `data_` 删掉，再从未释放的内存拷贝 |
-| 先 `new` 再 `delete` | `new` 抛异常时对象已被破坏，之后析构会二次释放 |
+| `if (this == &other)` | 这段代码先 new / 拷贝再 delete，`a = a` 不会崩，但会多做一次分配；如果实现写成先 delete 再拷贝，就会读已释放内存 |
+| 先 `new` 成功再 `delete` 旧资源 | 反过来先 delete 再 new，new 抛异常时对象已被破坏，之后析构会二次释放 |
 | 返回 `*this` | `a = b = c` 编不过，或凭空多一次拷贝 |
 
 - 默认 `operator=` 逐个成员赋值，指针成员只抄地址 → 浅拷贝，和默认拷贝构造一样危险（见 2.3）。
@@ -1414,11 +1423,13 @@ public:
 - 派生类指针可以隐式转成基类指针 / 引用（向上转型），反过来要 `static_cast` / `dynamic_cast`。
 
 ```cpp
-Derived d;
-Base* p = &d;      // 隐式向上转型，安全
-p->b_;             // 只能访问基类那一部分
+int main() {
+    Derived d;
+    Base* p = &d;      // 隐式向上转型，安全
+    p->b_;             // 只能访问基类那一部分
 
-Base copy = d;     // 按值复制：只复制基类子对象，派生部分被切掉（对象切片）
+    Base copy = d;     // 按值复制：只复制基类子对象，派生部分被切掉（对象切片）
+}
 ```
 
 坑：按值传递派生类对象会发生**对象切片**，多态失效（见 2.14），参数应写 `Base&` 或 `Base*`。
@@ -1459,8 +1470,10 @@ class B1 : virtual public A { };   // 虚继承：B1、B2 共享同一份 A
 class B2 : virtual public A { };
 class D  : public B1, public B2 { };
 
-D d;
-d.x_ = 1;    // 只有一份 A，不二义
+int main() {
+    D d;
+    d.x_ = 1;    // 只有一份 A，不二义
+}
 ```
 
 虚继承让最底层的派生类负责构造虚基类，日常业务代码里应优先用组合代替多继承。
@@ -1496,8 +1509,10 @@ private:
     Member m_;      // 声明在类里，构造在 Base 之后
 };
 
-Derived d;
-// 输出：Base → Member → Derived
+int main() {
+    Derived d;
+    // 输出：Base → Member → Derived
+}
 ```
 
 析构顺序：`Derived` → `Member` → `Base`。
@@ -1506,6 +1521,8 @@ Derived d;
 - 多继承时，基类按继承列表从左到右构造；有虚基类时，虚基类最先构造。
 
 示例代码见 [multi_inherit.cpp](Learning_files/15-derived_class/multi_inherit.cpp)。你的 `OnlineOrder` 构造函数里写了 `Payment(p)` 和 `Order(...)`，但真正顺序仍由继承列表 `public Payment, public Order` 决定。
+
+另一个练习：[12-10_exer.cpp](Learning_files/00-comprehensive_exer/12-10_exer.cpp) 里 `new TCPServer()` 会先打印 `Server 构造`、再打印 `TCPServer 构造`，`delete` 时反过来。
 
 参考：老师《第五天 3-调用次序》。
 
@@ -1547,8 +1564,10 @@ private:
 ```
 
 ```cpp
-Order order;
-order += "item3";   // 调用 Order::operator+=
+int main() {
+    Order order;
+    order += "item3";   // 调用 Order::operator+=
+}
 ```
 
 规则：
@@ -1594,12 +1613,14 @@ std::ostream& operator<<(std::ostream& os, const Complex& c) {
 **友元类**则是一次授权整个类：
 
 ```cpp
-class Player {
-    friend class Enemy;   // Enemy 的所有成员函数都能访问 Player 的 private
+class Player { /* ... */ };
+
+class Enemy {
+    friend Player;        // C++11 起合法，等价于 friend class Player;
 };
 ```
 
-注意：你的 `class_exer.cpp` 里写的是 `friend Player;`，少了 `class`，正确写法是 `friend class Player;`。
+补充：`friend Player;` 和 `friend class Player;` 等价，前提是 `Player` 已经声明；后者是更传统的写法。
 
 代价：友元破坏封装、增加耦合，能通过 `public` 接口解决就不要开友元。
 
@@ -1633,8 +1654,10 @@ public:
 
 void render(const Shape& s) { s.draw(); }   // 引用：动态绑定
 
-Circle c;
-render(c);          // 输出 Circle
+int main() {
+    Circle c;
+    render(c);          // 输出 Circle
+}
 ```
 
 多态成立三个条件：
@@ -1718,79 +1741,123 @@ int main() {
 参考：老师《第六天 1-抽象类》。
 
 
-#### 2.16. 虚拟继承（🟡 持续关注 · 📝 待练习）
+#### 2.16. 虚拟继承（🟡 持续关注）
 
 一句话：菱形继承里让多个中间基类**共享同一份祖先子对象**，靠 `virtual` 继承实现。
 
 ```cpp
-class A {
+class MenuItem {
+protected:
+    int price;
+    std::string name;
 public:
-    explicit A(int x = 0) : x_(x) {}
-    int x_;
+    // 故意不提供默认构造：虚基类必须由最派生类显式初始化
+    MenuItem(int price, const std::string& name) : price(price), name(name) {}
+    virtual ~MenuItem() {}
+    virtual void showDishes() const = 0;
 };
 
-class B1 : virtual public A { };
-class B2 : virtual public A { };
-class D  : public B1, public B2 { };
+class HotFood : public virtual MenuItem {
+protected:
+    int pungency_degree;
+public:
+    HotFood(int price, const std::string& name, int pungency)
+        : MenuItem(price, name), pungency_degree(pungency) {}
+    void showDishes() const override { /* 打印热菜 */ }
+};
+
+class ColdFood : public virtual MenuItem {
+protected:
+    int capacity;
+public:
+    ColdFood(int price, const std::string& name, int capacity)
+        : MenuItem(price, name), capacity(capacity) {}
+    void showDishes() const override { /* 打印凉菜 */ }
+};
+
+class MixedPlatter : public HotFood, public ColdFood {
+public:
+    // 虚基类由最派生类初始化；HotFood / ColdFood 里的 MenuItem(...) 会被忽略
+    MixedPlatter(int price, const std::string& name, int pungency, int capacity)
+        : MenuItem(price, name),
+          HotFood(price, name, pungency),
+          ColdFood(price, name, capacity) {}
+    void showDishes() const override { /* 打印拼盘 */ }   // 两条继承路径都有，必须自己重写
+};
 
 int main() {
-    D d;
-    d.x_ = 1;      // 只有一份 A，不二义
+    MixedPlatter dish(58, "招牌拼盘", 50, 80);
+    MenuItem* p = &dish;   // 只有一份 MenuItem，转换合法
 }
 ```
 
-普通多继承的菱形问题：
+如果不加 `virtual`，普通多继承的菱形问题：
 
-- `D` 里有两份 `A` 子对象（B1 一份、B2 一份）→ 数据冗余；
-- `d.x_` 不知道访问哪一份 → 二义性；
-- `A` 被构造 / 析构两次 → 资源重复管理。
+- `MixedPlatter` 里有两份 `MenuItem` 子对象（HotFood 一份、ColdFood 一份）→ 数据冗余；
+- `dish.name` 不知道访问哪一份 → 二义性；
+- `MenuItem* p = &dish;` 有两条转换路径 → 编译错误。
 
 虚拟继承的内存与构造：
 
-- 编译器给含虚继承的类生成**虚基类表**（vbtable），对象里放**虚基类指针**（vbptr），记录虚基类子对象的偏移；访问 `x_` 时通过偏移间接寻址。
-- 虚基类由**最底层派生类**直接构造，中间类的初始化列表里对 `A` 的构造会被忽略（但代码仍要写，因为 B1 / B2 也可能单独被实例化）。
+- 编译器给含虚继承的类生成**虚基类表**（vbtable），对象里放**虚基类指针**（vbptr），记录虚基类子对象的偏移；访问 `name` 时通过偏移间接寻址。
+- 虚基类由**最底层派生类**直接构造，中间类的初始化列表里对 `MenuItem` 的构造会被忽略（但代码仍要写，因为 `HotFood` / `ColdFood` 也可能单独被实例化）。
 - 构造顺序：虚基类 → 非虚基类（按继承列表）→ 成员 → 派生类自身；析构完全相反。
+- 虚继承**不一定省内存**：`sizeof(MixedPlatter)` 反而可能更大，多出来的是虚基类指针。
 
-```cpp
-class D : public B1, public B2 {
-public:
-    D(int x) : A(x), B1(), B2() { }   // 最底层负责构造 A
-};
-```
+**两个 `virtual` 不是一回事**：
+
+| 写在哪 | 管什么 | 什么时候决定 |
+| :--- | :--- | :--- |
+| 继承列表 `public virtual MenuItem` | 基类子对象存几份 | 编译期，影响内存布局 |
+| 函数声明 `virtual void showDishes()` | 运行时调哪个版本 | 运行期，多态 |
 
 坑：虚拟继承会改变对象布局和指针偏移，能不用就不用；业务代码优先用组合代替菱形继承。
+
+示例代码见 [derived_virtual.cpp](Learning_files/20-derived_virtual/derived_virtual.cpp)、[derived_virtual_exer.cpp](Learning_files/20-derived_virtual/derived_virtual_exer.cpp)。
 
 参考：老师《第六天 2-虚拟继承》。
 
 
-#### 2.17. 虚析构函数（🟡 持续关注 · 📝 待练习）
+#### 2.17. 虚析构函数（🟡 持续关注）
 
 一句话：基类析构声明为 `virtual` 后，`delete 基类指针` 才会先调用派生类析构，再调用基类析构。
 
 ```cpp
-class Base {
+class Server {
+    char* buffer_;
 public:
-    Base()  { std::cout << "Base 构造\n"; }
-    virtual ~Base() { std::cout << "Base 析构\n"; }   // 关键
+    Server(std::size_t size = 1024) : buffer_(new char[size]) {
+        std::cout << "Server 构造\n";
+    }
+    virtual ~Server() {                 // 关键：虚析构
+        delete[] buffer_;
+        std::cout << "~Server 析构\n";
+    }
 };
 
-class Derived : public Base {
+class TCPServer : public Server {
+    char* stream_;
 public:
-    Derived() { std::cout << "Derived 构造\n"; }
-    ~Derived() override { std::cout << "Derived 析构\n"; }
+    TCPServer() : Server(1024), stream_(new char[512]) {
+        std::cout << "TCPServer 构造\n";
+    }
+    ~TCPServer() {
+        delete[] stream_;
+        std::cout << "~TCPServer 析构\n";
+    }
 };
 
 int main() {
-    Base* p = new Derived();
+    Server* p = new TCPServer();
     delete p;
-    // 输出：Base 构造 → Derived 构造 → Derived 析构 → Base 析构
+    // 输出：Server 构造 → TCPServer 构造 → ~TCPServer → ~Server
 }
 ```
 
-如果 `~Base()` 不是虚函数：
+如果 `~Server()` 不是虚函数：
 
-- `delete p;` 按指针的静态类型 `Base*` 调用 `~Base()`；
-- `Derived` 的析构不会执行，里面 `new` 出来的资源全部泄漏；
+- `delete p;` 按指针的静态类型 `Server*` 调用 `~Server()`；
+- `TCPServer` 的析构不会执行，`stream_` 这块资源直接泄漏；
 - 派生类成员也不会被析构，这种删除行为属于未定义行为。
 
 什么时候必须虚析构：
@@ -1803,9 +1870,11 @@ int main() {
 
 - 虚析构依赖虚函数表：派生类的虚表里存的是派生类析构地址，`delete` 时动态绑定到最底层的析构，然后沿继承链自动向上调用。
 - 只要类里有虚函数，通常就应该把析构也写成 `virtual`。
-- `override` 用在析构上可以，但更常见的是只在基类写 `virtual`，派生类写 `~Derived()` 即可。
+- `override` 用在析构上可以，但更常见的是只在基类写 `virtual`，派生类写 `~TCPServer()` 即可。
 
 坑：构造函数 / 析构函数里调用虚函数不会多态（见 2.14）。
+
+示例代码见 [virtual_deconstruction.cpp](Learning_files/21-virtual_deconstruction/virtual_deconstruction.cpp)、[12-10_exer.cpp](Learning_files/00-comprehensive_exer/12-10_exer.cpp)。
 
 参考：老师《第六天 3-虚析构函数》。
 
@@ -1841,7 +1910,7 @@ DynamicArr *p = new DynamicArr(10, 0);   // ① operator new(sizeof(DynamicArr))
 - 指针变量 `p` 自己还在栈上，堆上的是那个对象；`p` 只是存着它的地址。
 - `delete p;` 是镜像的两步：先调析构函数 `~DynamicArr()`，再归还内存。
 - 对比 `malloc(sizeof(DynamicArr))`：只申请空间、**不调用构造函数**，所以 `new` 配 `delete`、`malloc` 配 `free`，两套不能混。
-- 括号有区别：`new int;` 未初始化、`new int();` 零初始化、`new int(5);` 初始化为 5。对自定义类无差别（都调用默认构造）。
+- 括号有区别：`new int;` 未初始化、`new int();` 零初始化、`new int(5);` 初始化为 5。对带用户默认构造的类通常没差别；但对聚合类型（如 `struct P { int x; };`），`new P;` 不初始化，`new P();` 会零初始化。
 - `new[]` 必须配 `delete[]`，配 `delete` 是未定义行为。
 
 ```cpp
@@ -1866,27 +1935,31 @@ delete[] arr;
 
 ```cpp
 #include <poll.h>
+#include <cstdio>   // perror
 
-struct pollfd fds[2];
+int main() {
+    struct pollfd fds[2];
 
-fds[0].fd = 0;            // stdin
-fds[0].events = POLLIN;   // 关心“可读”
-fds[0].revents = 0;
+    fds[0].fd = 0;            // stdin
+    fds[0].events = POLLIN;   // 关心“可读”
+    fds[0].revents = 0;
 
-fds[1].fd = 1;            // stdout
-fds[1].events = POLLIN;   // 想等“可写”应该用 POLLOUT
-fds[1].revents = 0;
+    fds[1].fd = 1;            // stdout
+    fds[1].events = POLLIN;   // 想等“可写”应该用 POLLOUT
+    fds[1].revents = 0;
 
-int ret = poll(fds, 2, -1);   // -1：一直等；返回就绪的 fd 个数
-if (ret == -1) {
-    perror("poll");
-    return -1;
-}
-
-for (int i = 0; i < 2; ++i) {
-    if (fds[i].revents & POLLIN) {
-        // fds[i].fd 现在可读
+    int ret = poll(fds, 2, -1);   // -1：一直等；返回就绪的 fd 个数
+    if (ret == -1) {
+        perror("poll");
+        return -1;
     }
+
+    for (int i = 0; i < 2; ++i) {
+        if (fds[i].revents & POLLIN) {
+            // fds[i].fd 现在可读
+        }
+    }
+    return 0;
 }
 ```
 
@@ -1946,6 +2019,387 @@ for (int i = 0; i < 2; ++i) {
 - 一个名字只能用一种风格，`get_UserName` 这种混写的比用错风格更难读。
 - 同一项目里选定一套就别换：Google 风格是类 `MyClass`、函数 `DoSomething()`、变量 `item_count`、成员 `count_`、常量 `kMaxSize`；很多教学/引擎代码则是函数 `doSomething()`、成员 `m_count`、常量 `MAX_SIZE`。
 - 类名不要带 `m_`，那是成员变量的前缀，`m_dynamic_arr` 这种类名会被误读成成员。
+
+
+### **6. 现代 C++ 语法**
+
+#### 6.1. auto 类型推导（🟡 持续关注 · 📝 待练习）
+
+一句话：`auto` 让编译器根据初始值自动推导变量类型，但**必须初始化**，推导完类型就固定。
+
+```cpp
+auto num = 100;                    // int
+auto ch = 'a';                     // char
+auto s = std::string("hello");     // std::string
+
+auto a = 10;
+a = 3.14;                          // a 仍是 int，小数被截断
+```
+
+- `auto x;` 编译错误：没有初始值，编译器推不出来。
+- 类型一旦确定不会变，`auto` 不是“万能变量”。
+- 类型名很长时最有用：迭代器、容器元素、lambda 返回值。
+- 想保留引用 / const 要自己写：`auto&`、`const auto&`；裸 `auto` 会丢掉顶层 const 和引用。
+
+参考：老师《第七天 1-关键字 auto》。
+
+
+#### 6.2. 范围 for（🟡 持续关注 · 📝 待练习）
+
+一句话：`for (元素 : 容器)` 自动遍历每个元素，不用下标和长度。
+
+```cpp
+int a[3] = {1, 2, 3};
+
+for (int i : a)         { std::cout << i; }   // 值拷贝，改 i 不影响数组
+for (int& i : a)        { i += 10; }          // 引用，能改原数组
+for (const auto& i : a) { std::cout << i; }   // 只读，避免大对象拷贝
+```
+
+- 适合数组、`std::string`、`vector`、`list` 等支持 `begin()` / `end()` 的对象。
+- 需要下标时不能用范围 for，老老实实写 `for (int i = 0; ...)`。
+- 遍历大对象用 `const auto&`，别用值拷贝。
+
+参考：老师《第七天 2-范围循环》。
+
+
+#### 6.3. 四种类型转换（🟡 持续关注 · 📝 待练习）
+
+一句话：C++ 用四个命名转换替代 C 风格强转，边界清晰、意图明确。
+
+| 转换 | 检查时机 | 用途 | 安全性 |
+| :--- | :--- | :--- | :--- |
+| `static_cast` | 编译期 | 基础类型互转、向上转型、`void*` 转具体指针 | 较高 |
+| `dynamic_cast` | 运行期 | 多态场景向下转型 | 最高 |
+| `const_cast` | 编译期 | 增删 `const` / `volatile` | 中等 |
+| `reinterpret_cast` | 不检查 | 指针与整数、无关指针互转 | 最低 |
+
+```cpp
+class Base { public: virtual ~Base() {} };   // dynamic_cast 要求基类有虚函数
+class Derived : public Base {};
+
+double d = static_cast<double>(10);
+
+Base* b = new Derived();
+Derived* p = dynamic_cast<Derived*>(b);   // 失败返回 nullptr
+if (p) { /* 安全使用 */ }
+
+int num = 10;
+const int* cp = &num;
+int* p2 = const_cast<int*>(cp);           // 只用于“原本可写、临时被 const”
+```
+
+- `dynamic_cast` 要求基类至少有一个虚函数，失败时指针返回 `nullptr`、引用抛 `std::bad_cast`。
+- `const_cast` 去掉 const 后修改**本来就是 const** 的对象是未定义行为。
+- 优先用这四个，不要用 `(类型)变量` 的 C 风格强转。
+
+参考：老师《第九天 1-类型转换》。
+
+
+#### 6.4. lambda 表达式（🟡 持续关注 · 📝 待练习）
+
+一句话：lambda 是“没有名字的函数对象”，可以捕获外部变量，适合一次性小逻辑。
+
+```cpp
+// [捕获列表](参数) mutable -> 返回值 { 函数体 }
+int a = 10, b = 20;
+[a, &b]() { b = 100; std::cout << a; }();
+
+std::vector<int> nums = {9, 3, 7};
+std::sort(nums.begin(), nums.end(),
+          [](int x, int y) { return x > y; });
+```
+
+- 捕获列表：`[]` 不捕获、`[=]` 按值捕获全部、`[&]` 按引用捕获全部、`[a, &b]` 混合。
+- 按值捕获是定义时拷贝，外部后来改了也不影响；按引用捕获会互相影响。
+- `mutable` 允许修改按值捕获的副本。
+- 返回值类型通常省略，编译器自动推导。
+
+参考：老师《第九天 2-lambda 函数》。
+
+
+#### 6.5. 移动语义（🟡 持续关注 · 📝 待练习）
+
+一句话：移动语义把临时对象的堆资源“接管”过来，避免深拷贝。
+
+```cpp
+class IntArray {
+    int* data;
+    int size;
+public:
+    IntArray(IntArray&& other) noexcept
+        : data(other.data), size(other.size) {
+        other.data = nullptr;   // 原对象置空，防止二次释放
+        other.size = 0;
+    }
+};
+```
+
+- 左值：有名字、能取地址；右值：临时对象、字面量。
+- `T&&` 是右值引用；`std::move(x)` 只是把左值转成右值引用，**本身不移动数据**。
+- 移动构造 / 移动赋值真正接管资源，原对象变成“有效但未指定”状态，不要再读。
+- 移动构造最好加 `noexcept`，否则 `vector` 扩容时可能不敢用移动。
+- `T&&` 在模板里是万能引用，配 `std::forward<T>` 做完美转发。
+
+参考：老师《第九天 3-移动语义》。
+
+
+### **7. 异常与资源管理**
+
+#### 7.1. C++ 异常处理（🟡 持续关注 · 📝 待练习）
+
+一句话：`try` 包住可能出错的代码，`throw` 抛异常，`catch` 按类型接住。
+
+```cpp
+try {
+    throw std::invalid_argument("参数错误");
+}
+catch (const std::invalid_argument& e) {
+    std::cerr << e.what() << '\n';
+}
+catch (const std::exception& e) {   // 先细后粗
+    std::cerr << e.what() << '\n';
+}
+```
+
+- 异常会沿调用栈自动向上传播，中间层不用层层判断返回值。
+- 标准异常在 `<stdexcept>` / `<exception>`，用 `what()` 取描述。
+- `catch (...)` 放最后，接住所有未知异常。
+- 捕获用 `const 异常类型&`，避免拷贝和切片。
+- 对比错误码：异常不会被忽略，但也不要拿异常做正常流程控制。
+
+参考：老师《第七天 4-C++ 异常处理》。
+
+
+#### 7.2. 自定义异常（🟡 持续关注 · 📝 待练习）
+
+一句话：自定义异常 = 继承标准异常类 + 重写 `what()`。
+
+```cpp
+class ParamException : public std::logic_error {
+public:
+    explicit ParamException(const std::string& msg)
+        : std::logic_error(msg) {}
+
+    const char* what() const noexcept override {
+        return std::logic_error::what();
+    }
+};
+```
+
+- 逻辑错误继承 `std::logic_error`，运行时突发错误继承 `std::runtime_error`。
+- `what()` 签名固定：`const char* what() const noexcept override`；不重写也能用基类版本，重写可以加自定义前缀。
+- 捕获顺序先具体、后 `std::exception`，否则具体 catch 永远轮不到。
+- 可以加错误码成员，方便上层区分业务错误。
+
+参考：老师《第七天 5-自定义异常》。
+
+
+#### 7.3. 文件操作（🟡 持续关注 · 📝 待练习）
+
+一句话：文件流就是连到磁盘的 `cin` / `cout`，语法几乎一样。
+
+| 类型 | 方向 |
+| :--- | :--- |
+| `ifstream` | 只读 |
+| `ofstream` | 只写 |
+| `fstream` | 可读可写 |
+
+```cpp
+#include <fstream>
+
+std::ofstream out("test.txt");          // 默认覆盖
+out << "hello\n";
+out.close();
+
+std::ifstream in("test.txt");
+if (!in.is_open()) { /* 打开失败 */ }
+
+std::string line;
+while (std::getline(in, line)) {
+    std::cout << line << '\n';
+}
+```
+
+- 打开后一定检查 `is_open()`。
+- 文本模式用 `<<` / `>>` / `getline`；二进制模式加 `ios::binary`，用 `read()` / `write()`。
+- `close()` 会刷新缓冲区；虽然析构也会关，但显式关闭更稳。
+- 位置指针：读 `seekg()`、写 `seekp()`，基准 `ios::beg` / `ios::cur` / `ios::end`。
+
+参考：老师《第八天 1-文件操作》。
+
+
+#### 7.4. 智能指针（🟡 持续关注 · 📝 待练习）
+
+一句话：智能指针是栈上的对象，析构时自动 `delete` 它托管的堆内存。
+
+| 指针 | 所有权 | 适用 |
+| :--- | :--- | :--- |
+| `unique_ptr` | 独占，禁止拷贝 | 默认首选 |
+| `shared_ptr` | 共享，引用计数 | 多处共同持有 |
+| `weak_ptr` | 不拥有，不增加计数 | 打破 `shared_ptr` 循环引用 |
+
+```cpp
+#include <memory>
+
+std::unique_ptr<int> up(new int(100));
+// std::unique_ptr<int> up2 = up;   // 错误：禁止拷贝
+
+std::shared_ptr<int> sp1(new int(66));
+std::shared_ptr<int> sp2 = sp1;      // 计数 +1
+std::cout << sp1.use_count();        // 2
+```
+
+- `unique_ptr` 用 `std::move` 转移所有权，`get()` 只取裸指针不移交。
+- 不要用同一个裸指针初始化两个 `shared_ptr`，会 double free。
+- 两个对象用 `shared_ptr` 互相指向会循环引用，把其中一个换成 `weak_ptr`。
+- 托管后不要再手动 `delete` 内部裸指针。
+
+参考：老师《第八天 2-智能指针》。
+
+
+### **8. 模板与 STL**
+
+#### 8.1. 类模板（🟡 持续关注 · 📝 待练习）
+
+一句话：类模板是“类的蓝图”，把类型抽成 `T`，用时再指定具体类型。
+
+```cpp
+template <typename T>
+class Box {
+    T data;
+public:
+    void set(T value) { data = value; }
+    T get() { return data; }
+};
+
+Box<int> a;
+Box<std::string> b;
+```
+
+- 实例化通常要显式写 `Box<int>`；类模板不像函数模板那样能从参数自动推导（C++17 起部分场景可由构造函数实参推导）。
+- 类模板的成员函数实现通常要放在头文件里，拆到 `.cpp` 会链接找不到（除非在 `.cpp` 里显式实例化所有用到的类型）。
+- 类外定义成员要带 `template <typename T>` 和 `Box<T>::`。
+- 每种实例化的静态成员各一份；全特化 `template <> class Box<const char*>` 可给特殊类型开小灶。
+
+参考：老师《第八天 3-类模板》。
+
+
+#### 8.2. vector 动态数组（🟡 持续关注）
+
+一句话：`vector<T>` 是自动扩容的连续数组，尾部增删快，支持下标随机访问。
+
+```cpp
+#include <vector>
+
+std::vector<int> v = {1, 2, 3};
+v.push_back(4);          // 尾部追加
+v.emplace_back(5);       // 原地构造，少一次拷贝
+
+v[0];                    // 不检查越界
+v.at(1);                 // 越界抛异常
+
+v.size();                // 元素个数
+v.capacity();            // 当前容量
+for (const auto& x : v) { std::cout << x; }
+```
+
+- `size()` 是元素个数，`capacity()` 是不扩容能装多少。
+- 中间 `insert` / `erase` 要移动后面所有元素，复杂度 O(n)。
+- 扩容通常按 1.5~2 倍增长，扩容后原有迭代器全部失效。
+- 传参用 `const std::vector<T>&`，避免整份拷贝。
+
+示例代码见 [test_vector.cpp](Learning_files/02-stl_containers/test_vector.cpp)、[start.cpp](Learning_files/02-stl_containers/start.cpp)。
+
+参考：老师《第七天 3-动态数组 vector》《第十天 1-标准模板库》。
+
+
+#### 8.3. map / unordered_map（🟡 持续关注）
+
+一句话：键值对容器，用键快速找值；`map` 有序，`unordered_map` 哈希无序但更快。
+
+| 容器 | 底层 | 有序 | 查找 |
+| :--- | :--- | :--- | :--- |
+| `map` | 红黑树 | 按键升序 | O(log n) |
+| `unordered_map` | 哈希表 | 无序 | 平均 O(1) |
+
+```cpp
+#include <unordered_map>
+
+std::unordered_map<int, std::string> m;
+m[1] = "番茄牛腩饭";            // 键不存在会插入
+m.insert({2, "宫保鸡丁"});
+
+auto it = m.find(1);            // 找不到返回 end()
+if (it != m.end()) { std::cout << it->second; }
+
+m.count(2);                     // 存在返回 1，否则 0
+m.erase(1);
+```
+
+- 只读查找用 `find`，不要用 `[]`，因为 `[]` 会悄悄插入默认值。
+- `map` 的键要支持 `<`；`unordered_map` 的键要支持哈希，自定义类型要自己写哈希。
+- 遍历用 `for (const auto& pair : m)`，`pair.first` 是键，`pair.second` 是值。
+
+示例代码见 [test_map.cpp](Learning_files/02-stl_containers/test_map.cpp)、[test_set.cpp](Learning_files/02-stl_containers/test_set.cpp)。
+
+参考：老师《第十天 1-标准模板库》。
+
+
+#### 8.4. queue / stack（🟡 持续关注 · 📝 待练习）
+
+一句话：`queue` 先进先出，`stack` 后进先出，都是容器适配器，只暴露两端操作。
+
+```cpp
+#include <queue>
+#include <stack>
+
+std::queue<int> q;
+q.push(1); q.push(2);
+q.front();      // 1
+q.pop();        // 删除队首，不返回值
+
+std::stack<int> s;
+s.push(1); s.push(2);
+s.top();        // 2
+s.pop();
+```
+
+- `pop()` 只删除不返回，取值要先 `front()` / `top()`。
+- 不支持迭代器、不能随机访问。
+- `queue` 适合订单排队、消息处理；`stack` 适合撤销、括号匹配。
+
+参考：老师《第十天 1-标准模板库》。
+
+
+#### 8.5. 算法与迭代器（🟡 持续关注 · 📝 待练习）
+
+一句话：迭代器是容器和算法之间的“通用指针”，算法只认迭代器，不认容器。
+
+```cpp
+#include <algorithm>
+
+std::vector<int> v = {3, 1, 2};
+
+std::sort(v.begin(), v.end());          // 升序
+std::sort(v.begin(), v.end(),
+          [](int a, int b) { return a > b; });   // 降序
+
+auto it = std::find(v.begin(), v.end(), 2);
+if (it != v.end()) { /* 找到 */ }
+
+v.erase(std::remove_if(v.begin(), v.end(),
+                       [](int x) { return x < 2; }),
+        v.end());
+```
+
+- `begin()` 指向第一个元素，`end()` 指向最后一个元素的下一个位置。
+- `find` 按值找，`find_if` 按条件找；找不到返回 `end()`。
+- `sort` 默认升序，第三个参数是自定义比较函数。
+- 按条件删除用 `erase(remove_if(...), end())`，`remove_if` 只搬移不删除。
+- `vector` / `string` 是随机访问迭代器；`list` / `map` 是双向；`unordered_map` 是前向。
+
+参考：老师《第十天 1-标准模板库》。
 
 
 ## 综合练习
