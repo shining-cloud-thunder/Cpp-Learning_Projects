@@ -1857,7 +1857,73 @@ delete[] arr;
 ### **4. 系统编程**
 #### 4.1. 非阻塞 I/O（📝 待练习）
 
-把文件描述符设为非阻塞后，调用同样的 `read` / `recv` / `write`，如果数据没准备好（写方向是内核缓冲区已满），系统调用不会阻塞等待，而是立即返回 `-1`，并把 `errno` 置为 `EAGAIN` 或 `EWOULDBLOCK`（Linux 上两者是同一个值）。程序可以继续做别的事，通常配合 select/poll/epoll/kqueue 等多路复用使用。
+把文件描述符设为非阻塞后，调用同样的 `read` / `recv` / `write`，如果数据没准备好（写方向是内核缓冲区已满），系统调用不会阻塞等待，而是立即返回 `-1`，并把 `errno` 置为 `EAGAIN` 或 `EWOULDBLOCK`（Linux 上两者是同一个值）。程序可以继续做别的事，通常配合 select/poll/epoll/kqueue 等多路复用使用（poll 见 4.2）。
+
+
+#### 4.2. poll 多路复用（🟡 持续关注）
+
+一句话：`poll` 把多个 fd 一起交给内核等待，谁就绪就返回谁，不需要为每个 fd 开一个线程。
+
+```cpp
+#include <poll.h>
+
+struct pollfd fds[2];
+
+fds[0].fd = 0;            // stdin
+fds[0].events = POLLIN;   // 关心“可读”
+fds[0].revents = 0;
+
+fds[1].fd = 1;            // stdout
+fds[1].events = POLLIN;   // 想等“可写”应该用 POLLOUT
+fds[1].revents = 0;
+
+int ret = poll(fds, 2, -1);   // -1：一直等；返回就绪的 fd 个数
+if (ret == -1) {
+    perror("poll");
+    return -1;
+}
+
+for (int i = 0; i < 2; ++i) {
+    if (fds[i].revents & POLLIN) {
+        // fds[i].fd 现在可读
+    }
+}
+```
+
+**`struct pollfd` 三个字段**：
+
+| 字段 | 方向 | 含义 |
+| :--- | :--- | :--- |
+| `fd` | 传入 | 要监视的文件描述符；写 `-1` 表示忽略这一项 |
+| `events` | 传入 | 关心什么事件，如 `POLLIN`（可读）、`POLLOUT`（可写） |
+| `revents` | 传出 | 内核填回实际发生的事件 |
+
+**`timeout` 三种取值**：
+
+- `-1`：一直阻塞，直到有 fd 就绪
+- `0`：立即返回，只检查一次（轮询）
+- `>0`：最多等这么多毫秒
+
+**返回值**：
+
+- `>0`：就绪的 fd 个数
+- `0`：超时，没有 fd 就绪
+- `-1`：出错，看 `errno`
+
+**常用事件**：`POLLIN` 可读、`POLLOUT` 可写、`POLLERR` 出错、`POLLHUP` 对端挂断、`POLLNVAL` fd 无效。
+
+**和 select / epoll 的区别**：
+
+- 比 `select` 好：没有 `FD_SETSIZE`（通常 1024）上限，`events` / `revents` 分开，不用每次重新填。
+- 比 `epoll` 差：每次调用都要把整个数组传给内核并线性扫描，fd 很多时效率低；epoll 用事件回调，适合高并发。
+
+坑：
+
+- 每次 `poll` 返回后，`revents` 会被内核重写，不能拿上一轮的值判断。
+- 你的 `poll_test.cpp` 给 stdout（fd 1）关注的是 `POLLIN`，但 stdout 一般只可写；想等“能写”应该写 `POLLOUT`。stdin（fd 0）用 `POLLIN` 是对的。
+- `poll` 返回 `>0` 只说明“有事件”，还要自己检查每个 `revents`，并处理 `POLLERR` / `POLLHUP`。
+
+示例代码见 [poll_test.cpp](Learning_files/22-poll_test/poll_test.cpp)。
 
 
 ### **5. 代码规范**

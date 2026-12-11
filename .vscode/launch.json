@@ -9,17 +9,25 @@
             "args": [],
             "stopAtEntry": false,
             "cwd": "${fileDirname}",
-            "environment": [],
-            "externalConsole": false,
-            "MIMode": "gdb",
-            "miDebuggerPath": "/usr/bin/gdb",
-            "setupCommands": [
-                {
-                    "description": "启用 gdb 美化打印",
-                    "text": "-enable-pretty-printing",
-                    "ignoreFailures": true
-                }
-            ],
+            "env": {},
+            // CodeLLDB 用 console 指定程序的标准输入输出放在哪个终端
+            // internalConsole 是只读面板，程序读 stdin 会失败，所以要改成集成终端
+            "console": "integratedTerminal",
+            "preLaunchTask": "build: debug 当前文件"
+        },
+        {
+            "name": "12-10 q1",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${fileDirname}/${fileBasenameNoExtension}",
+            // q1 需要端口参数：main 里 std::atoi(argv[1])，不传就会段错误
+            // 8080 在你这台机器上已被占用（实测 bind: Address already in use），换 9000
+            "args": ["9000"],
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "env": {},
+            "console": "integratedTerminal",
+            // 复用同一个编译任务：它把 ${file} 编成同目录下的同名可执行文件
             "preLaunchTask": "build: debug 当前文件"
         }
     ]

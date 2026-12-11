@@ -13,7 +13,7 @@ int main(){
     std::cout << str3 << std::endl;
 #endif
 // 2.字符串的比较
-#if 1
+#if 0
     std::string str1 = "hello world!";
     std::string str2 = "hello world!";
 
@@ -38,6 +38,14 @@ int main(){
 #if 0
     std::string str1 = "hello world!";
     std::cout << str1.size() << std::endl;
+#endif
+
+#if 1
+    // 字符串的 data() 方法：返回字符串的指针，指向字符串的第一个字符
+
+    std::string data = "nihao123";
+    std::cout << data.data() << std::endl;
+
 #endif
 
     return 0;

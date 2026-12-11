@@ -12,6 +12,7 @@
     2. 函数声明前的 virtual（virtual void showDishes() = 0）
        → 管"运行时调哪个版本"，也就是多态
 */
+
 #include <iostream>
 #include <string>
 
