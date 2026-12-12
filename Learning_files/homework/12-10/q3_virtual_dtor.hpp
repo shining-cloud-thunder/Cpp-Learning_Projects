@@ -17,7 +17,7 @@
 #include <string>
 
 struct Base {
-    ~Base() { std::cout << "~Base\n"; }        // 先不加 virtual
+    virtual ~Base() { std::cout << "~Base\n"; }        // 先不加 virtual
 };
 
 struct Derived : Base {

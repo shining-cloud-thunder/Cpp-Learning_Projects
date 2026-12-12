@@ -2,10 +2,11 @@
 
 class A{
 public:
-    static int a;
-};
+    inline static int a = 100;
+    const int b;
 
-int A::a = 100;
+    A(int b = 0) : b(b) {}
+};
 
 int &num(){
     static int b = 1000;

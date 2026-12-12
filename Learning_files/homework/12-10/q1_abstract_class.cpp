@@ -2,8 +2,6 @@
 #include <poll.h>
 #include <iostream>
 
-
-
 #include <cstdlib>
 #include <string>
 
