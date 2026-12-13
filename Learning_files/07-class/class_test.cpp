@@ -3,7 +3,7 @@
 
 class animal{
     public:
-        std::string name;
+        inline static std::string name = "animal";
         int age;
         
     void eat(){
@@ -12,9 +12,21 @@ class animal{
     void sleep(){
         std::cout << name << " is sleeping" << std::endl;
     }
+
+    void changeName(std::string n){
+        name = n;
+    }
 };
 
 
 int main(){
+    animal a;
+    animal a1;
+    std::cout << a.name << std::endl;
+    
+    a.changeName("cat");
+    
+    std::cout << a1.name << std::endl;
+
     return 0;
 }

@@ -8,6 +8,7 @@ TcpConnection class
 #ifndef LOGGER_HPP
 #define LOGGER_HPP
 
+#include <exception>
 #include <string>
 #include <iostream>
 #include <chrono>
