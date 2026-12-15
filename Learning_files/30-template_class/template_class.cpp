@@ -3,7 +3,7 @@
 
 // T是通用类型
 template <typename T>
-class Box {
+class Box{
 private:
     T data;  // 用占位符T定义成员变量
 public:
@@ -15,6 +15,14 @@ public:
     T get() {
         return data;
     }
+};
+
+// 特化的参数列表必须和主模板的参数个数匹配
+// 前面还是要写一样的模板声明
+template <typename T>
+class Box <T*>
+{
+    
 };
 
 template <typename T1, typename T2>
