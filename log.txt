@@ -1,0 +1,4 @@
+[2026-12-14 16:08:32] [INFO] this is info log
+[2026-12-14 16:08:36] [INFO] this is info log
+[2026-12-14 16:08:42] [INFO] this is info log
+[2026-12-14 16:08:44] [INFO] this is info log

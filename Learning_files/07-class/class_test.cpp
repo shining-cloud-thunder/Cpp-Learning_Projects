@@ -4,8 +4,10 @@
 class animal{
     public:
         inline static std::string name = "animal";
-        int age;
+        const int age;
         
+    explicit animal(int age): age(age) {}
+
     void eat(){
         std::cout << name << " is eating" << std::endl;
     }
@@ -20,8 +22,8 @@ class animal{
 
 
 int main(){
-    animal a;
-    animal a1;
+    animal a(1);
+    animal a1(2);
     std::cout << a.name << std::endl;
     
     a.changeName("cat");
